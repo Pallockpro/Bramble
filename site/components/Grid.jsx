@@ -8,7 +8,7 @@ const items = [
 	{ icon: "loader", title: "Skeleton loading", text: "Tabs can build on first open, with shimmer rows while they load." },
 	{ icon: "bell", title: "Notifications", text: "Toasts and dialogs that match the window, with sounds." },
 	{ icon: "puzzle", title: "Addons", text: "Add your own tabs, element types, icons and themes." },
-	{ icon: "motion", title: "Considered motion", text: "Springy where it helps, quiet where it doesn't. Respects Reduce Motion." },
+	{ icon: "motion", title: "Animations", text: "Tab switches, toggles and minimizing all animate. They switch off if the player has Reduce Motion on." },
 	{ icon: "berry", title: "Welcome screen", text: "Blackberries fall while your script loads. Optional." },
 	{ icon: "user", title: "Your profile", text: "Avatar, display name and @username at the bottom of the sidebar." },
 	{ icon: "home", title: "Default tab", text: "Land players on a Welcome page after the key screen." },
@@ -20,8 +20,8 @@ export default function Grid() {
 	return (
 		<section className="mx-auto max-w-6xl px-5 py-24">
 			<Reveal className="mb-14 max-w-2xl">
-				<h2 className="text-[clamp(2rem,4vw,2.9rem)] leading-[1.08] font-semibold tracking-[-0.035em]">Quality of life, everywhere.</h2>
-				<p className="mt-4 text-fg-2">The small things players notice, already done.</p>
+				<h2 className="text-[clamp(2rem,4vw,2.9rem)] leading-[1.08] font-semibold tracking-[-0.035em]">Also included</h2>
+				<p className="mt-4 text-fg-2">Each of these is built in, either on by default or one option away.</p>
 			</Reveal>
 			<div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
 				{items.map((it, i) => (

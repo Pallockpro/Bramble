@@ -59,8 +59,8 @@ export default function Hero() {
 					transition={{ duration: 0.8, delay: 0.45, ease: EASE }}
 					className="mx-auto mt-6 max-w-xl text-[17px] leading-relaxed text-fg-2"
 				>
-					Bramble is a client-side UI library in one Luau file. Tabs, sliders, key binds, a key system and
-					addons, with motion that feels considered. Load it with one line.
+					Bramble is a UI library for Roblox scripts in a single Luau file. It has tabs, sliders, key binds, a
+					key system and addons, and runs entirely on the client. You load it with one line.
 				</motion.p>
 
 				<motion.div
@@ -111,7 +111,7 @@ export default function Hero() {
 					</motion.div>
 				</motion.div>
 				<p className="mt-5 text-center text-[13px] text-fg-3">
-					This is a live copy of the real window. Drag the sliders, switch tabs, flip a toggle.
+					This preview runs in your browser with the same colours as the real window. You can drag the sliders, switch tabs and use the toggles.
 				</p>
 			</div>
 		</section>

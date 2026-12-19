@@ -14,13 +14,14 @@ export default function Themes() {
 		<section id="themes" className="scroll-mt-20 border-y border-line bg-ink-2/60">
 			<div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-24 lg:grid-cols-[1fr_1.35fr]">
 				<Reveal>
-					<div className="mb-3 text-sm font-medium text-berry-2">Full customisation</div>
+					<div className="mb-3 text-sm font-medium text-berry-2">Themes</div>
 					<h2 className="text-[clamp(2rem,4vw,2.9rem)] leading-[1.08] font-semibold tracking-[-0.035em]">
-						Ten themes. Eleven accents. Any colour you like.
+						Pick a theme and an accent colour
 					</h2>
 					<p className="mt-4 leading-relaxed text-fg-2">
-						Free comes with Dark and Light and five accents. Pro adds eight hand-tuned themes, six more accents, fonts,
-						corner roundness, transparency and size, and players can save all of it.
+						Free comes with Dark and Light and five accents, or any colour you pass in. Pro adds eight more themes, six
+						more accents, and settings for font, corner roundness, transparency and size, which players can save in a
+						config. Try them on the preview.
 					</p>
 
 					<div className="mt-8">

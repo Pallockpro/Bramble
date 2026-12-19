@@ -21,7 +21,7 @@ const pro = [
 	"Fonts, corner roundness, transparency and size",
 	"56 more icons, 11 more sounds and 6 sound packs",
 	"Draggable watermark with fps, ping and time",
-	"Updates for every future Pro release",
+	"The Pro docs, with an example for every feature",
 ];
 
 function Item({ children, accent }) {
@@ -39,9 +39,9 @@ export default function Pricing() {
 	return (
 		<section id="pricing" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-24">
 			<Reveal className="mx-auto mb-14 max-w-2xl text-center">
-				<h2 className="text-[clamp(2rem,4vw,2.9rem)] leading-[1.08] font-semibold tracking-[-0.035em]">Free to use. Pro if you want more.</h2>
+				<h2 className="text-[clamp(2rem,4vw,2.9rem)] leading-[1.08] font-semibold tracking-[-0.035em]">Pricing</h2>
 				<p className="mt-4 text-fg-2">
-					The free version is complete and stays free. Pro is the same file with more on top, and it keeps the project going.
+					The free version is complete and stays free. Pro is the same file with extra features, and buying it pays for the time spent on the project.
 				</p>
 			</Reveal>
 
@@ -52,7 +52,7 @@ export default function Pricing() {
 						<span className="text-4xl font-semibold tracking-tight">$0</span>
 						<span className="text-sm text-fg-3">open source</span>
 					</div>
-					<p className="mt-3 text-sm text-fg-2">Everything you need to ship a good-looking script.</p>
+					<p className="mt-3 text-sm text-fg-2">The whole library, open source, for free or paid scripts.</p>
 					<ul className="mt-7 flex flex-1 flex-col gap-3">
 						{free.map((f) => (
 							<Item key={f}>{f}</Item>
@@ -70,7 +70,6 @@ export default function Pricing() {
 				</Reveal>
 
 				<Reveal y={24} delay={0.08} className="relative flex flex-col overflow-hidden rounded-2xl border border-berry/50 bg-ink-2 p-7">
-					<div className="pointer-events-none absolute -top-24 -right-20 h-56 w-56 rounded-full bg-berry/20 blur-3xl" />
 					<div className="relative flex items-center gap-2 text-sm font-medium text-berry-2">
 						<Icon name="crown" size={16} />
 						Bramble Pro

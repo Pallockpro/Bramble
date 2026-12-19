@@ -80,9 +80,9 @@ export default function Features() {
 		<section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-24">
 			<Reveal className="mx-auto mb-20 max-w-2xl text-center">
 				<h2 className="text-[clamp(2rem,4.5vw,3.2rem)] leading-[1.08] font-semibold tracking-[-0.035em]">
-					Write less. Ship something that looks right.
+					What building with it looks like
 				</h2>
-				<p className="mt-4 text-fg-2">The API stays small. The details are already handled.</p>
+				<p className="mt-4 text-fg-2">Three short examples of the API, next to what each one gives you.</p>
 			</Reveal>
 			<div className="flex flex-col gap-28">
 				{rows.map((r, i) => (
