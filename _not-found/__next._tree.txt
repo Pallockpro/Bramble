@@ -1,5 +1,5 @@
-:HL["/Bramble/_next/static/chunks/2wq9_30m2r0f-.css","style"]
-:HL["/Bramble/logo.svg","image"]
+:HL["/_next/static/chunks/2wq9_30m2r0f-.css","style"]
+:HL["/logo.svg","image"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"g5d14P6dPFwMWaSaYtHVj","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"mp-8hY5qhYwcgIih7_LAG","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
