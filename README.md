@@ -20,9 +20,17 @@
 - **Tabs with sidebar sections**, a sliding selection indicator, and your avatar, display name
   and @username at the bottom of the sidebar.
 - **Elements:** Button, Toggle, Slider (type a value or drag), Dropdown (single or multi),
-  Input, Keybind (press or hold), Paragraph.
+  Input, Keybind (press or hold), Paragraph, and a large Hero heading for welcome pages.
+- **Key binds on anything:** players hover a toggle or button, click **Bind** and press a key.
+  It then works even with the menu hidden. Hold mode is supported too.
+- **Minimize into a pill:** hiding shrinks the window into a small pill at the top of the
+  screen, and it grows back out of it. Players can change the show/hide key by clicking it
+  next to their name.
+- **Lazy tabs with skeleton loading:** a tab can build itself on first open, with shimmering
+  placeholder rows until the data is ready.
 - **Key system** with a **Free / Premium** badge in the title bar. Mark any tab or element
-  `Premium = true` and it stays locked until a key unlocks it.
+  `Premium = true` and it stays locked until a key unlocks it. `DefaultTab` picks where the
+  window lands afterwards, such as a "Welcome to my script" page.
 - **Addons:** add your own tabs, element types, icons and themes. See [ADDONS.md](docs/ADDONS.md).
 - **Themes:** Dark and Light, five accents or any Color3, and custom themes.
 - **Welcome screen** with falling blackberries.
@@ -57,7 +65,11 @@ local Window = Bramble:CreateWindow({
 	Title = "My game",
 	Subtitle = "v1.0",
 	Welcome = true,
+	DefaultTab = "Home",
 })
+
+local Home = Window:Tab({ Title = "Home", Icon = "home" })
+Home:Hero({ Title = "Welcome, {name}", Desc = "Thanks for using my script." })
 
 local Player = Window:Tab({ Title = "Player", Icon = "user" })
 local Movement = Player:Section("Movement")
@@ -73,6 +85,7 @@ Movement:Slider({
 
 Movement:Toggle({
 	Title = "Auto sprint",
+	Keybind = "X",   -- optional; players can also bind their own key from the row
 	Callback = function(on) print("auto sprint", on) end,
 })
 

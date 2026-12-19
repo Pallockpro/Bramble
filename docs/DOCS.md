@@ -9,6 +9,10 @@ frames, the font is Builder Sans, and the sounds use the built-in Roblox UI clic
 - [Window](#window)
 - [Tabs and sections](#tabs-and-sections)
 - [Elements](#elements)
+- [Key binds](#key-binds)
+- [Hiding, minimizing and the menu key](#hiding-minimizing-and-the-menu-key)
+- [Welcome page and default tab](#welcome-page-and-default-tab)
+- [Lazy tabs and skeleton loading](#lazy-tabs-and-skeleton-loading)
 - [Key system and Premium](#key-system-and-premium)
 - [Notifications and dialogs](#notifications-and-dialogs)
 - [Theming](#theming)
@@ -101,7 +105,8 @@ local Window = Bramble:CreateWindow(config)
 | `Size` | Vector2 / UDim2 | `720×480` | Starting size |
 | `MinSize` | Vector2 | `560×380` | Smallest size the resize grip allows |
 | `SidebarWidth` | number | `214` | Sidebar width in pixels |
-| `ToggleKey` | KeyCode / string | `RightShift` | Shows/hides the window. `Enum.KeyCode.Unknown` turns it off |
+| `ToggleKey` | KeyCode / string | `RightShift` | Shows/hides the window. Players can change it; see [the menu key](#hiding-minimizing-and-the-menu-key). `Enum.KeyCode.Unknown` turns it off |
+| `DefaultTab` | string / number / Tab | first tab | Tab the window opens on, after the welcome and key screens. See [Welcome page](#welcome-page-and-default-tab) |
 | `Theme` | string | `"Dark"` | `"Dark"`, `"Light"`, or a theme you registered |
 | `Accent` | string / Color3 | `"Bramble"` | Accent name (`Bramble`, `Apricot`, `Moss`, `Tide`, `Bone`) or any Color3 |
 | `Resizable` | bool | `true` | Shows the resize grip in the bottom-right corner |
@@ -111,7 +116,9 @@ local Window = Bramble:CreateWindow(config)
 | `KeySystem` | table | — | Key screen and Free/Premium tiers. See [Key system](#key-system-and-premium) |
 | `Tier` | string | — | Starting tier without a key screen, e.g. `"Free"` |
 | `ConfirmClose` | bool | `true` | Ask before closing |
-| `RestoreButton` | bool | `true` | Shows a small pill to bring a hidden window back (handy on touch screens) |
+| `RestoreButton` | bool | `true` | Shows a small pill at the top of the screen when the window is hidden. The window minimizes into it and grows back out of it. `false` fades in place instead |
+| `KeybindChips` | bool | `true` | Shows the "Bind" chip on toggles and buttons so players can set their own keys. See [Key binds](#key-binds) |
+| `KeybindToasts` | bool | `true` | When a bound toggle is pressed with the menu hidden, show a small "On/Off" toast |
 | `Sounds` | bool | `true` | UI sounds on or off |
 | `SoundVolume` | number | `1` | 0–1 |
 | `SoundIds` | table | — | Swap the sound for any kind, e.g. `{ Click = "rbxassetid://..." }` |
@@ -122,6 +129,7 @@ local Window = Bramble:CreateWindow(config)
 | `OnClose` | function | — | Called after the window is closed |
 | `OnTabChanged` | function(title) | — | Called when the selected tab changes |
 | `OnTierChanged` | function(tier) | — | Called when the tier changes |
+| `OnToggleKeyChanged` | function(key) | — | Called when the show/hide key changes (from code or by the player) |
 
 **Welcome screen** (`Welcome = { ... }`): `Title`, `Subtitle`, `ButtonText`, `Icon`,
 `Background` (a Color3), `Duration` (seconds before it closes on its own; leave it out to wait
@@ -139,7 +147,7 @@ corner. It stays inside the screen and keeps its place when the screen size chan
 | `Window:SelectTab(tab)` | Switches to a tab |
 | `Window:Show()` / `:Hide()` / `:Toggle()` / `:SetVisible(bool)` | |
 | `Window:SetTitle(text)` | |
-| `Window:SetToggleKey(key)` | |
+| `Window:SetToggleKey(key)` | Changes the show/hide key everywhere it's shown |
 | `Window:SetTheme(name)` / `:SetAccent(accent)` | Same as the `Bramble:` versions |
 | `Window:Notify(config)` | Toast. See below |
 | `Window:Dialog(config)` | Modal dialog. See below |
@@ -161,14 +169,21 @@ local Combat = Window:Tab({
 	Icon = "sword",
 	Premium = false,      -- true locks the whole tab on the Free tier
 	LockedText = nil,     -- text on the locked tab page
+	Default = false,      -- true: the window opens on this tab
+	Load = nil,           -- function(tab): build the content the first time it's opened
 })
 
 local Aim = Combat:Section("Aim")   -- titled group of rows
 Combat:Space(16)                    -- vertical gap
+Combat:Hero({ Title = "...", Desc = "..." })  -- large heading block (see Welcome page)
 Combat:Select()                     -- switch to this tab
+Combat:SetLoading(true)             -- show skeleton rows until SetLoading(false)
 ```
 
 `Section:SetVisible(bool)` hides a whole section.
+
+Switching tabs fades the old page out, then wipes the new one in from the direction the
+selection moved in the sidebar, with the header sliding the same way.
 
 ---
 
@@ -184,6 +199,7 @@ Every element takes these common keys:
 | `Flag` | Registers the element in `Window.Flags[Flag]` |
 | `Premium` | `true` locks the row on the Free tier |
 | `Callback` | Called with the new value |
+| `Keybind` | Toggles and Buttons only: a key that flips the toggle / presses the button. See [Key binds](#key-binds) |
 
 and return an element with `:SetTitle(text)`, `:SetDesc(text)`, `:SetVisible(bool)`,
 `:Destroy()`, plus the methods below.
@@ -269,6 +285,131 @@ Section:Keybind({
 ```
 Click the key chip, then press a key. Escape cancels; Backspace clears.
 
+Add `MenuKey = true` to make a Keybind control the window's show/hide key. It shows the current
+key, changing it calls `Window:SetToggleKey`, and it stays in sync when the key is changed
+anywhere else:
+
+```lua
+Settings:Section("Menu"):Keybind({ Title = "Show or hide menu", MenuKey = true })
+```
+
+---
+
+## Key binds
+
+Any Toggle or Button can be driven by a key, even while the menu is hidden.
+
+```lua
+Movement:Toggle({
+	Title = "Auto sprint",
+	Keybind = "X",              -- preset key (KeyCode or name); leave out for none
+	KeyMode = "Toggle",         -- "Toggle": each press flips it. "Hold": on only while held
+	Bindable = true,            -- false hides the Bind chip for this row
+	KeyChanged = function(key) end,  -- the player picked a new key (nil when cleared)
+	Callback = function(on) end,
+})
+
+Spawn:Button({ Title = "Respawn", Keybind = "B", Callback = respawn })
+```
+
+**Players can bind their own keys.** Hovering a toggle or button shows a small **Bind** chip
+next to its control. Click it, press a key, done. Escape cancels and Backspace clears the bind.
+Bound keys stay visible on the chip, and the chip flashes when its key is pressed. The menu's
+own show/hide key can't be taken.
+
+- When the menu is hidden and a bound toggle is pressed, a short "On/Off" toast confirms it
+  (`KeybindToasts = false` turns that off).
+- Bound keys don't fire while the player is typing in chat or a text box, during the key
+  screen, while another key is being picked, or when the row is locked to Premium.
+- From code: `el:SetKey("F")`, `el:SetKey(nil)`, `el:GetKey()`. `el.Key` is the current key,
+  which is handy for saving.
+- `KeybindChips = false` in the window config hides every Bind chip (preset `Keybind`s still work).
+
+---
+
+## Hiding, minimizing and the menu key
+
+The **minimize** button in the title bar and the show/hide key (RightShift by default) both
+hide the window. It shrinks and travels up into a small restore pill at the top of the screen;
+clicking the pill or pressing the key again grows it back out of the pill. With
+`RestoreButton = false` it fades in place instead.
+
+Players can change the show/hide key in two places:
+
+- **Click the key chip** next to their name at the bottom of the sidebar, then press a key.
+  Escape cancels.
+- A **Keybind with `MenuKey = true`**, usually on a Settings tab (see above).
+
+From code, `Window:SetToggleKey("M")` changes it. Every place the key is shown (the profile
+chip, the restore pill, MenuKey keybinds) updates, and `OnToggleKeyChanged` is called.
+
+```lua
+Window:Hide()        -- minimize
+Window:Show()         -- restore
+Window:Toggle()
+Window:SetToggleKey(Enum.KeyCode.M)
+```
+
+---
+
+## Welcome page and default tab
+
+Use `DefaultTab` to choose where the window opens. It applies after the welcome screen and the
+key screen, whatever the tier, so it's the natural place for a "Welcome to my script" page:
+
+```lua
+local Window = Bramble:CreateWindow({
+	Title = "My script",
+	KeySystem = { ... },
+	DefaultTab = "Home",   -- a tab title, an index, or the tab object
+})
+
+local Home = Window:Tab({ Title = "Home", Icon = "home" })   -- or { ..., Default = true }
+Home:Hero({
+	Icon = "bramble",
+	Title = "Welcome to my script, {name}",
+	Desc = "You're on <b>{tier}</b>. Press RightShift to hide this menu.",
+})
+Home:Section("News"):Paragraph({ Title = "v1.2", Desc = "Added auto sprint." })
+```
+
+`Tab:Hero` draws a large heading block: an optional icon, a big title and a description
+(rich text allowed). `{name}` becomes the player's display name and `{tier}` the current tier.
+Both update by themselves, so the text changes when a key unlocks Premium. It returns an object
+with `:SetTitle(text)` and `:SetDesc(text)`.
+
+---
+
+## Lazy tabs and skeleton loading
+
+Give a tab a `Load` function and its content is built the first time the player opens it:
+
+```lua
+Window:Tab({
+	Title = "Server",
+	Icon = "monitor",
+	Load = function(tab)
+		local data = fetchServerInfo()   -- can yield: HTTP requests, waiting for data...
+		tab:Section("This server"):Paragraph({ Title = "Players", Desc = data.players })
+	end,
+})
+```
+
+While `Load` is running, the tab shows **skeleton rows**: grey placeholder rows in the
+same layout as real ones, with a soft shimmer. When `Load` returns, they wipe away to the real
+content. If `Load` finishes without yielding, no skeleton is shown at all. If it errors, the
+error is printed and the tab shows whatever was built.
+
+For data you refresh yourself, toggle it by hand:
+
+```lua
+Stats:SetLoading(true)
+-- ...rebuild or update rows...
+Stats:SetLoading(false)
+```
+
+With Reduce Motion on, the skeleton stays still instead of shimmering.
+
 ---
 
 ## Key system and Premium
@@ -310,6 +451,13 @@ local Window = Bramble:CreateWindow({
 | an error | Shows "Couldn't check the key right now" and logs the error |
 
 For quick tests you can skip `Validate` and list keys: `Keys = { "TEST-KEY" }`.
+
+When the key screen closes, the window opens on `DefaultTab` (see
+[Welcome page](#welcome-page-and-default-tab)) whether the player unlocked Premium or chose Free.
+
+The key screen gives feedback as it goes: a spinner in the Unlock button while `Validate` runs,
+a short shake and a red edge on the field for a wrong key, and a check mark and green edge for a
+good one.
 
 **Locking things**
 
@@ -439,8 +587,8 @@ the same sounds as uploaded assets.
 
 ## Motion and accessibility
 
-- Motion uses short Quint/Quad easing with no bounce. Things fade and move once; nothing loops
-  except the welcome screen berries.
+- Motion uses short Quint/Quad easing with no bounce. Things fade and move once; the only
+  loops are the welcome screen berries, the key-check spinner and the skeleton shimmer.
 - When the player turns on **Reduce Motion** in Roblox settings, Bramble skips animations and
-  just shows the end state. Set `RespectReducedMotion = false` to ignore it.
+  just shows the end state (no shake on a wrong key, no skeleton shimmer). Set `RespectReducedMotion = false` to ignore it.
 - The window scales down on small screens so it always fits.

@@ -2469,8 +2469,9 @@ function Tab:Hero(cfg)
 	local texts = { Title = cfg.Title or "", Desc = cfg.Desc }
 	local function fill(text)
 		local player = Players.LocalPlayer
+		local profile = type(w.Config.Profile) == "table" and w.Config.Profile or {}
 		text = string.gsub(text, "{name}", function()
-			return player and player.DisplayName or ""
+			return profile.DisplayName or (player and player.DisplayName) or ""
 		end)
 		text = string.gsub(text, "{tier}", function()
 			return w.Tier or "Free"
@@ -3973,6 +3974,9 @@ Bramble.Kit = {
 	end,
 	-- kit.element(section, row, cfg) -> element with SetTitle / SetDesc / SetVisible / Destroy and Flag support
 	element = element,
+	-- kit.keybind(section, row, el, cfg, control, trigger): adds a Bind chip before `control` and calls
+	-- trigger(down, isHold) when the key is pressed. Honours cfg.Keybind / KeyMode / Bindable / KeyChanged.
+	keybind = attachKeybind,
 }
 
 Bramble.Addons = {}

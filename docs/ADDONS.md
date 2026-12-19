@@ -75,6 +75,30 @@ end
 
 ---
 
+### Tabs that load slowly
+
+If your addon's tab needs data before it can show anything, build it in `Load` instead of
+straight away. Bramble shows skeleton rows until `Load` returns:
+
+```lua
+function Leaderboard.Init(window, options)
+	local tab = window:Tab({
+		Title = "Leaderboard",
+		Icon = "trophy",
+		Load = function(tab)
+			local rows = fetchTopPlayers()   -- may yield
+			local top = tab:Section("Top players")
+			for i, row in rows do
+				top:Paragraph({ Title = i .. ". " .. row.name, Desc = row.score .. " points" })
+			end
+		end,
+	})
+	return { Tab = tab }
+end
+```
+
+---
+
 ## Adding a new element type
 
 `Bramble:Element(name, build)` adds a method called `name` to every Tab and Section, in every
@@ -130,6 +154,14 @@ Section:Counter({ Title = "Coins", Default = 3, Flag = "Coins", Callback = print
 Because it goes through `kit.row`, `Premium = true` locks your element on the Free tier with no
 extra work, and `Flag` registers it in `Window.Flags`.
 
+To let players bind a key to it, add one line before `return el`:
+
+```lua
+	kit.keybind(section, row, el, cfg, button, function()
+		el:Set(value + 1)
+	end)
+```
+
 Names used by Bramble itself (`Section`, `Space`, `Select` and anything starting with `_`) are
 reserved.
 
@@ -168,6 +200,7 @@ parent it to `Row` and give it a `LayoutOrder` after `Main`.
 | `kit.safeCall(fn, ...)` | Calls a user callback in its own thread; errors are printed, never thrown |
 | `kit.isPress(input)` / `kit.isMove(input)` | Mouse-or-touch checks |
 | `kit.keyName(keycode)` | Short display name for a key |
+| `kit.keybind(section, row, el, cfg, control, trigger)` | Gives your element the same key binds as toggles and buttons: a Bind chip placed before `control`, `cfg.Keybind` / `KeyMode` / `Bindable` / `KeyChanged`, `el:SetKey` / `el:GetKey`. `trigger(down, isHold)` runs when the key is pressed (and released, in Hold mode) |
 
 ### Window helpers for addons
 
@@ -177,6 +210,7 @@ parent it to `Row` and give it a `LayoutOrder` after `Main`.
 | `window:Paint(function(t) end)` | Runs now and again on every theme/accent change. `t` is the fade time |
 | `window:Connect(signal, fn)` | Connection cleaned up when the window is destroyed |
 | `window:Animate(key, function(dt) return done end)` | Per-frame step; return `true` to stop. Same key replaces the old one |
+| `window:SetToggleKey(key)` / `window.ToggleKey` | The show/hide key |
 | `window.Sound:Play(kind, pitch)` | Play a UI sound: `Click`, `ToggleOn`, `ToggleOff`, `Tab`, `Tick`, `Notify`, `Error` |
 | `window.IsPremium`, `window.Tier` | Current tier, if you want to gate something yourself |
 
