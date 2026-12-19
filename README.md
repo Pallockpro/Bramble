@@ -29,7 +29,8 @@
 - **Lazy tabs with skeleton loading:** a tab can build itself on first open, with shimmering
   placeholder rows until the data is ready.
 - **Key system** with a **Free / Premium** badge in the title bar. Mark any tab or element
-  `Premium = true` and it stays locked until a key unlocks it. `DefaultTab` picks where the
+  `Premium = true` and it stays locked until a key unlocks it. Players can continue free, or
+  you can hide that button and require a key, with free and premium keys. `DefaultTab` picks where the
   window lands afterwards, such as a "Welcome to my script" page.
 - **Addons:** add your own tabs, element types, icons and themes. See [ADDONS.md](docs/ADDONS.md).
 - **Themes:** Dark and Light, five accents or any Color3, and custom themes.

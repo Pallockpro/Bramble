@@ -425,7 +425,7 @@ local Window = Bramble:CreateWindow({
 		Title = "Enter your key",
 		Note = "Free unlocks the basics. A Premium key unlocks everything.",
 		GetKeyLink = "https://your-site/get-key",  -- shown when "Get key" is pressed, ready to copy
-		AllowFree = true,                         -- shows "Continue free"
+		FreeButton = true,                        -- false hides "Continue free" (key required)
 		Key = nil,                                -- a saved key: checked straight away
 
 		-- Return ok, tierOrMessage. Can yield (HTTP requests are fine).
@@ -447,10 +447,43 @@ local Window = Bramble:CreateWindow({
 |---|---|
 | `true` | Unlocked as `"Premium"` |
 | `true, "Premium"` / `true, "Lifetime"` | Unlocked with that tier name (anything but `"Free"` counts as premium) |
+| `true, "Free"` | A valid free key: the window opens on the Free tier |
 | `false, "Key expired"` | Stays on the screen and shows the message in red |
 | an error | Shows "Couldn't check the key right now" and logs the error |
 
-For quick tests you can skip `Validate` and list keys: `Keys = { "TEST-KEY" }`.
+For quick tests you can skip `Validate` and list keys. A plain list makes every key Premium;
+a map gives each key its own tier:
+
+```lua
+Keys = { "TEST-KEY" }                                          -- all Premium
+Keys = { ["FREE-TEST"] = "Free", ["PRO-TEST"] = "Premium" }    -- per key
+```
+
+**Free keys and premium keys (key required)**
+
+Some key services, such as Panda Auth, give out both free keys and premium keys. To make
+everyone enter a key, hide the free button with `FreeButton = false`. The screen then shows
+only **Get key** and **Unlock**, and the note reads "Paste your key to continue." unless you
+set your own `Note`. Return the key's tier from `Validate`:
+
+```lua
+KeySystem = {
+	FreeButton = false,
+	GetKeyLink = "https://your-site/get-key",
+	Validate = function(key)
+		local info = checkWithYourProvider(key)   -- your HTTP call
+		if not info.valid then
+			return false, "That key isn't valid."
+		end
+		return true, info.premium and "Premium" or "Free"
+	end,
+}
+```
+
+Free-key players can still upgrade later: the **Enter key** button on any locked tab or row
+opens the key screen again, this time with a **Not now** button.
+
+`AllowFree = false` (the older name) does the same as `FreeButton = false`.
 
 When the key screen closes, the window opens on `DefaultTab` (see
 [Welcome page](#welcome-page-and-default-tab)) whether the player unlocked Premium or chose Free.
