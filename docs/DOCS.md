@@ -43,8 +43,10 @@ local Main = Window:Tab({ Title = "Main", Icon = "home" })
 Main:Section("Player"):Toggle({ Title = "Auto sprint", Callback = function(on) end })
 ```
 
-Everything runs on the client; nothing is installed or saved. **Bramble Pro** launches the same
-way, with a second line for your key: see [Loading Pro](PRO.md#loading-pro).
+Everything runs on the client; nothing is installed or saved. In executors that have `gethui()`
+(Potassium and most others) the window goes there, out of reach of the game's own scripts.
+Running the script again replaces the old window. **Bramble Pro** launches the same way, with
+a second line for your key: see [Loading Pro](PRO.md#loading-pro).
 
 The website always serves the latest release.
 
@@ -112,6 +114,7 @@ local Window = Bramble:CreateWindow(config)
 | `Accent` | string / Color3 | `"Bramble"` | Accent name (`Bramble`, `Apricot`, `Moss`, `Tide`, `Bone`) or any Color3 |
 | `Resizable` | bool | `true` | Shows the resize grip in the bottom-right corner |
 | `Shadow` | bool | `true` | The soft shadow around the window. Players can turn it off with a [shadow toggle](#toggle) |
+| `ReplaceOld` | bool | `true` | Running the script again closes the window it opened last time (same `Title`) instead of leaving two |
 | `Scale` | number | auto | Fixed UI scale. Leave it out to scale with the screen |
 | `Profile` | false / table | your avatar | `false` hides it. A table can override `UserId`, `DisplayName`, `Name` |
 | `Welcome` | true / table | — | Shows the falling-berry welcome screen first. See below |
