@@ -1817,12 +1817,18 @@ function Window:SetVisible(visible)
 			end
 		end
 		if toPill then
-			-- Minimise: shrink and travel up into the restore pill, speeding up as it goes.
+			-- Minimise: shrink and travel up into the restore pill. The fade starts a beat
+			-- later so the trip is visible, and finishes as it reaches the pill.
 			self._minimized = true
 			local to = self:_pillCenter()
-			tween(holder, { Position = UDim2.fromOffset(to.X, to.Y) }, 0.36, Enum.EasingStyle.Quart, Enum.EasingDirection.In)
-			tween(scale, { Scale = self.BaseScale * 0.4 }, 0.36, Enum.EasingStyle.Quart, Enum.EasingDirection.In)
-			onDone(tween(body, { GroupTransparency = 1 }, 0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.In), finish)
+			tween(holder, { Position = UDim2.fromOffset(to.X, to.Y) }, 0.42, Enum.EasingStyle.Cubic, Enum.EasingDirection.InOut)
+			tween(scale, { Scale = self.BaseScale * 0.4 }, 0.42, Enum.EasingStyle.Cubic, Enum.EasingDirection.InOut)
+			task.delay(Motion.Reduced and 0 or 0.15, function()
+				if self.Visible then
+					return
+				end
+				onDone(tween(body, { GroupTransparency = 1 }, 0.27, Enum.EasingStyle.Quad, Enum.EasingDirection.In), finish)
+			end)
 		else
 			tween(scale, { Scale = self.BaseScale * 0.965 }, 0.2, Enum.EasingStyle.Quad)
 			onDone(tween(body, { GroupTransparency = 1 }, 0.18, Enum.EasingStyle.Quad), finish)
