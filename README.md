@@ -8,9 +8,9 @@
 </p>
 
 <p align="center">
-  <a href="https://pallockpro.github.io/Bramble/"><b>Website</b></a> ·
-  <a href="https://pallockpro.github.io/Bramble/docs/"><b>Docs</b></a> ·
-  <a href="https://pallockpro.github.io/Bramble/#pricing"><b>Bramble Pro</b></a>
+  <a href="https://bramble.thyanime.me/"><b>Website</b></a> ·
+  <a href="https://bramble.thyanime.me/docs/"><b>Docs</b></a> ·
+  <a href="https://bramble.thyanime.me/#pricing"><b>Bramble Pro</b></a>
 </p>
 
 <p align="center">
@@ -155,12 +155,12 @@ version run on Pro unchanged.
 - A draggable watermark with fps, ping and time
 
 To buy it, join the [Discord](https://discord.gg/8Bc9jXXEFw) and open a ticket. See
-[docs/PRO.md](docs/PRO.md) or the [website](https://pallockpro.github.io/Bramble/#pricing) for
+[docs/PRO.md](docs/PRO.md) or the [website](https://bramble.thyanime.me/#pricing) for
 everything it adds. The free version stays free and complete.
 
 ## Docs
 
-The docs are also on the [website](https://pallockpro.github.io/Bramble/docs/).
+The docs are also on the [website](https://bramble.thyanime.me/docs/).
 
 - [docs/DOCS.md](docs/DOCS.md): every window option, element, method, theme token and icon name
 - [docs/ADDONS.md](docs/ADDONS.md): writing tabs, elements, icons and themes as addons

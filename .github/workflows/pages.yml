@@ -1,5 +1,6 @@
 # Builds the website in site/ and publishes it to the gh-pages branch, which GitHub Pages serves
-# at https://pallockpro.github.io/Bramble/. Runs whenever the site or the docs change on main.
+# at https://bramble.thyanime.me/ (a CNAME in Cloudflare points bramble at pallockpro.github.io).
+# Runs whenever the site or the docs change on main.
 name: Deploy site
 
 on:
@@ -37,7 +38,6 @@ jobs:
       - name: Build
         working-directory: site
         env:
-          NEXT_PUBLIC_BASE_PATH: /Bramble
           NEXT_TELEMETRY_DISABLED: 1
         run: npm run build
 
@@ -48,4 +48,6 @@ jobs:
           publish_dir: site/out
           publish_branch: gh-pages
           enable_jekyll: false
+          # Writes the CNAME file, which keeps the custom domain set on every deploy.
+          cname: bramble.thyanime.me
           commit_message: "Deploy site"
