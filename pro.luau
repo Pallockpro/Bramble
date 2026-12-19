@@ -91,14 +91,29 @@ local function tohex(s)
 	end))
 end
 
+-- game:HttpGet is how executors (Potassium and others) download; request() is the fallback some
+-- of them also offer. HttpService only works on a server or in Studio, so it is tried last.
 local function fetch(url)
 	local ok, body = pcall(function()
 		return game:HttpGet(url)
 	end)
-	if ok and type(body) == "string" then
+	if ok and type(body) == "string" and body ~= "" then
 		return body
 	end
-	return game:GetService("HttpService"):GetAsync(url)
+	local req = (type(request) == "function" and request) or (type(http_request) == "function" and http_request)
+	if req then
+		local rok, res = pcall(req, { Url = url, Method = "GET" })
+		if rok and type(res) == "table" and type(res.Body) == "string" and res.Body ~= "" then
+			return res.Body
+		end
+	end
+	local hok, hbody = pcall(function()
+		return game:GetService("HttpService"):GetAsync(url)
+	end)
+	if hok and type(hbody) == "string" then
+		return hbody
+	end
+	error("Bramble Pro: couldn't download Pro. Run this in an executor that supports game:HttpGet.", 0)
 end
 
 local function decrypt(text, key)
@@ -135,6 +150,9 @@ end
 return function(key)
 	assert(type(key) == "string" and key ~= "", "Bramble Pro: pass your key, e.g. loader(\"YOUR-KEY\")")
 	local source = decrypt(fetch(BASE), key)
+	if type(loadstring) ~= "function" then
+		error("Bramble Pro: this executor has no loadstring.", 0)
+	end
 	local chunk, err = loadstring(source, "=BramblePro")
 	if not chunk then
 		error("Bramble Pro: " .. tostring(err), 0)
