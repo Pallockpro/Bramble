@@ -53,7 +53,7 @@ Everything from [DOCS.md](DOCS.md) still works. Pro adds these options to `Creat
 | `ConfigFolder` | string | Where configs are saved. Default `Bramble/<Title>`. |
 | `OnConfigSaved` | function(name) | Called after a config is saved. |
 | `OnConfigLoaded` | function(name) | Called after a config is loaded. |
-| `OnAppearanceChanged` | function(what, value) | Called when transparency, roundness, font or scale changes. |
+| `OnAppearanceChanged` | function(what, value) | Called when transparency, roundness, font, scale or the shadow changes. |
 
 ```lua
 local Window = Bramble:CreateWindow({
@@ -93,6 +93,7 @@ own dropdowns.
 | `Window:SetRoundness(scale)` | 0 to 2.5 | Multiplies every corner radius. 0 is square. |
 | `Window:SetFont(name)` | see below | Changes the body font everywhere. Code text stays monospace. |
 | `Window:SetScale(scale)` | 0.6 to 1.4 | On top of the automatic small-screen scaling. |
+| `Window:SetShadow(on)` | true / false | The soft shadow around the window. Saved in configs. |
 | `Window:GetAppearance()` | | Returns a table you can save. |
 | `Window:SetAppearance(t)` | | Applies a table from `GetAppearance`. Missing keys are left alone. |
 
@@ -101,7 +102,7 @@ Fonts: Builder Sans, Gotham, Montserrat, Nunito, Roboto, Source Sans, Ubuntu, Ti
 
 ```lua
 local look = Window:GetAppearance()
--- { Theme, Accent (hex), Transparency, Roundness, Font, Scale, SoundPack, Volume }
+-- { Theme, Accent (hex), Transparency, Roundness, Font, Scale, Shadow, SoundPack, Volume }
 ```
 
 Elements added later pick up the current roundness and font automatically.
@@ -216,7 +217,7 @@ One line builds a full settings page:
 local Settings = Window:SettingsTab({
 	Title = "Settings",      -- optional
 	Icon = "settings",       -- optional
-	Appearance = true,       -- theme, accent, font, transparency, roundness, size
+	Appearance = true,       -- theme, accent, font, transparency, roundness, size, shadow
 	Interface = true,        -- menu key, sounds, sound pack, volume, hover sounds, watermark, key pop-ups
 	Configs = true,          -- name box, save, list, load, delete, load on start
 	Watermark = { Text = "{title} · {fps} fps" }, -- used when the player turns the watermark on
@@ -225,7 +226,7 @@ local Settings = Window:SettingsTab({
 
 Turn off any group with `false`. You can keep adding your own sections to the tab it returns,
 and `Settings.Controls` gives you the built-in controls (`Theme`, `Accent`, `Font`,
-`Transparency`, `Roundness`, `Scale`, `SoundPack`, `Volume`).
+`Transparency`, `Roundness`, `Scale`, `Shadow`, `SoundPack`, `Volume`).
 
 ## Watermark
 

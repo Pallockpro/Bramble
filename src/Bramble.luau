@@ -911,9 +911,14 @@ function Window:_repaint(t)
 	end
 	for i, layer in self.Shadow do
 		if self.Visible then
-			layer.BackgroundTransparency = shadowTarget(i)
+			layer.BackgroundTransparency = self:_shadowTarget(i)
 		end
 	end
+end
+
+-- The window's drop shadow, or fully clear when Shadow is off.
+function Window:_shadowTarget(i)
+	return self.ShadowOn and shadowTarget(i) or 1
 end
 
 function Window:_conn(signal, fn)
@@ -997,6 +1002,8 @@ function Bramble:CreateWindow(config)
 	self.MinSize = config.MinSize or Vector2.new(560, 380)
 	self.SidebarWidth = config.SidebarWidth or 214
 	self.ToggleKey = toKeyCode(config.ToggleKey) or Enum.KeyCode.RightShift
+	self.ShadowOn = config.Shadow ~= false
+	self._shadowListeners = {}
 
 	if config.Theme and Themes[config.Theme] then
 		State.Theme = Themes[config.Theme]
@@ -1802,7 +1809,7 @@ function Window:SetVisible(visible)
 		self._minimized = false
 		for i, layer in self.Shadow do
 			layer.BackgroundTransparency = 1
-			tween(layer, { BackgroundTransparency = shadowTarget(i) }, 0.45)
+			tween(layer, { BackgroundTransparency = self:_shadowTarget(i) }, 0.45)
 		end
 		self:_showPill(false)
 	else
@@ -1865,6 +1872,24 @@ function Window:SetToggleKey(key)
 		fn(new)
 	end
 	safeCall(self.Config.OnToggleKeyChanged, new)
+end
+
+-- Turns the soft shadow around the window on or off.
+function Window:SetShadow(on)
+	on = on ~= false
+	if on == self.ShadowOn then
+		return
+	end
+	self.ShadowOn = on
+	if self.Visible then
+		for i, layer in self.Shadow do
+			tween(layer, { BackgroundTransparency = self:_shadowTarget(i) }, 0.3)
+		end
+	end
+	for _, fn in self._shadowListeners do
+		fn(on)
+	end
+	safeCall(self.Config.OnShadowChanged, on)
 end
 
 function Window:SetTitle(text)
@@ -3091,6 +3116,9 @@ function Elements:Toggle(cfg)
 	if value == nil then
 		value = cfg.Default == true
 	end
+	if cfg.WindowShadow then
+		value = w.ShadowOn
+	end
 	el.Value = value
 
 	local track = create("Frame", {
@@ -3153,11 +3181,19 @@ function Elements:Toggle(cfg)
 		el.Value = v
 		paint()
 		if not silent then
+			if cfg.WindowShadow then
+				w:SetShadow(v)
+			end
 			safeCall(cfg.Callback, v)
 		end
 	end
 	function el:Get()
 		return value
+	end
+	if cfg.WindowShadow then
+		table.insert(w._shadowListeners, function(on)
+			el:Set(on, true)
+		end)
 	end
 
 	r.Hit.Activated:Connect(function()
@@ -4558,7 +4594,7 @@ function Window:_keyScreen(reprompt, done)
 	tween(scale, { Scale = self.BaseScale }, 0.55)
 	local shadows = shadow(holder, 10)
 	for i, l in shadows do
-		tween(l, { BackgroundTransparency = shadowTarget(i) }, 0.35)
+		tween(l, { BackgroundTransparency = self:_shadowTarget(i) }, 0.35)
 	end
 
 	local card = create("Frame", {

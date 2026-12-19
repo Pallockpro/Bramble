@@ -1,6 +1,7 @@
 # Builds the website in site/ and publishes it to the gh-pages branch, which GitHub Pages serves
 # at https://bramble.thyanime.me/ (a CNAME in Cloudflare points bramble at pallockpro.github.io).
-# Runs whenever the site or the docs change on main.
+# Runs whenever the site, the docs or the library change on main (the site serves src/Bramble.luau
+# and the addons as https://bramble.thyanime.me/bramble.luau and /addons/*.luau).
 name: Deploy site
 
 on:
@@ -9,6 +10,8 @@ on:
     paths:
       - "site/**"
       - "docs/**"
+      - "src/**"
+      - "addons/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 

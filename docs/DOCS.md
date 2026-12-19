@@ -114,6 +114,7 @@ local Window = Bramble:CreateWindow(config)
 | `Theme` | string | `"Dark"` | `"Dark"`, `"Light"`, or a theme you registered |
 | `Accent` | string / Color3 | `"Bramble"` | Accent name (`Bramble`, `Apricot`, `Moss`, `Tide`, `Bone`) or any Color3 |
 | `Resizable` | bool | `true` | Shows the resize grip in the bottom-right corner |
+| `Shadow` | bool | `true` | The soft shadow around the window. Players can turn it off with a [shadow toggle](#toggle) |
 | `Scale` | number | auto | Fixed UI scale. Leave it out to scale with the screen |
 | `Profile` | false / table | your avatar | `false` hides it. A table can override `UserId`, `DisplayName`, `Name` |
 | `Welcome` | true / table | — | Shows the falling-berry welcome screen first. See below |
@@ -134,6 +135,7 @@ local Window = Bramble:CreateWindow(config)
 | `OnTabChanged` | function(title) | — | Called when the selected tab changes |
 | `OnTierChanged` | function(tier) | — | Called when the tier changes |
 | `OnToggleKeyChanged` | function(key) | — | Called when the show/hide key changes (from code or by the player) |
+| `OnShadowChanged` | function(on) | — | Called when the window shadow is turned on or off |
 
 **Welcome screen** (`Welcome = { ... }`): `Title`, `Subtitle`, `ButtonText`, `Icon`,
 `Background` (a Color3), `Duration` (seconds before it closes on its own; leave it out to wait
@@ -152,6 +154,7 @@ corner. It stays inside the screen and keeps its place when the screen size chan
 | `Window:Show()` / `:Hide()` / `:Toggle()` / `:SetVisible(bool)` | |
 | `Window:SetTitle(text)` | |
 | `Window:SetToggleKey(key)` | Changes the show/hide key everywhere it's shown |
+| `Window:SetShadow(bool)` | Turns the shadow around the window on or off. Read it from `Window.ShadowOn` |
 | `Window:SetTheme(name)` / `:SetAccent(accent)` | Same as the `Bramble:` versions |
 | `Window:Notify(config)` | Toast. See below |
 | `Window:Dialog(config)` | Modal dialog. See below |
@@ -235,6 +238,13 @@ t:Set(false, true)   -- silent: no Callback
 t:Get()
 ```
 `FireOnStart = true` calls the callback once with the default value.
+
+Add `WindowShadow = true` to make a Toggle switch the window's shadow. It starts in the current
+state, calls `Window:SetShadow`, and stays in sync when the shadow is changed anywhere else:
+
+```lua
+Settings:Section("Menu"):Toggle({ Title = "Window shadow", WindowShadow = true })
+```
 
 ### Slider
 ```lua
