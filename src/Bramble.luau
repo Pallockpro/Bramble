@@ -978,6 +978,10 @@ function Bramble:CreateWindow(config)
 	self._anims = {}
 	self._navOrder = 0
 	self._dialogs = 0
+	self._locks = {}
+	-- Tiers: with no KeySystem and no Tier, everything is unlocked.
+	self.Tier = config.Tier or (config.KeySystem and "Free") or nil
+	self.IsPremium = self.Tier == nil or self.Tier ~= "Free"
 
 	local size = config.Size
 	if typeof(size) == "UDim2" then
@@ -1112,20 +1116,26 @@ function Bramble:CreateWindow(config)
 		if processed or self.Destroyed then
 			return
 		end
-		if input.KeyCode == self.ToggleKey and self.ToggleKey ~= Enum.KeyCode.Unknown and not self._welcoming then
+		if input.KeyCode == self.ToggleKey and self.ToggleKey ~= Enum.KeyCode.Unknown and not self._welcoming and not self._gated then
 			self:Toggle()
 		end
 	end)
 
 	-- Open -------------------------------------------------------------------
+	local function open()
+		self:SetVisible(true)
+	end
+	local function gate()
+		if config.KeySystem then
+			self:_keyScreen(false, open)
+		else
+			open()
+		end
+	end
 	if config.Welcome then
-		self:_welcome(config.Welcome, function()
-			self:SetVisible(true)
-		end)
-	elseif config.Visible ~= false then
-		task.defer(function()
-			self:SetVisible(true)
-		end)
+		self:_welcome(config.Welcome, gate)
+	elseif config.Visible ~= false or config.KeySystem then
+		task.defer(gate)
 	end
 
 	return self
@@ -1194,6 +1204,27 @@ function Window:_buildTitleBar()
 			Parent = heading,
 		})
 		self:_theme(sub, { TextColor3 = "Muted" })
+	end
+
+	if self.Tier then
+		local chip = label({
+			Name = "Tier",
+			Text = self.Tier,
+			FontFace = Fonts.SemiBold,
+			TextSize = 11,
+			TextXAlignment = Enum.TextXAlignment.Center,
+			BackgroundTransparency = 0,
+			AutomaticSize = Enum.AutomaticSize.X,
+			Size = UDim2.fromOffset(0, 20),
+			LayoutOrder = 4,
+			Parent = heading,
+		})
+		corner(FULL).Parent = chip
+		pad(9, 9, 0, 0).Parent = chip
+		self.TierChip = chip
+		self:_paint(function(t)
+			self:_paintTier(t)
+		end)
 	end
 
 	local caption = create("Frame", {
@@ -1956,11 +1987,40 @@ function Window:Tab(cfg)
 	})
 	self:_theme(tab.Empty, { TextColor3 = "Muted" })
 
+	tab.Premium = cfg.Premium == true
+	if tab.Premium then
+		local lock = glyph("lock", 13, C("Muted"))
+		lock.Frame.AnchorPoint = Vector2.new(1, 0.5)
+		lock.Frame.Position = UDim2.new(1, -12, 0.5, 0)
+		lock.Frame.Visible = not self.IsPremium
+		lock.Frame.Parent = btn
+		self:_paint(function(t)
+			lock:SetColor(C("Muted"), t)
+		end)
+		tab.NavLock = lock
+		lbl.Size = UDim2.new(1, -(ic and 52 or 26) - 18, 1, 0)
+		tab.LockPanel = self:_lockPanel(tab, cfg)
+	end
+
 	table.insert(self.Tabs, tab)
 	if not self.Active then
 		self:SelectTab(tab, true)
 	end
 	return tab
+end
+
+function Window:_showActive()
+	for _, t in self.Tabs do
+		local active = t == self.Active
+		local locked = t.Premium and not self.IsPremium
+		t.Page.Visible = active and not locked
+		if t.LockPanel then
+			t.LockPanel.Visible = active and locked
+		end
+	end
+	if self.Active then
+		self.HeaderLabel.Text = self.Active.Title
+	end
 end
 
 function Window:SelectTab(tab, instant)
@@ -1985,10 +2045,7 @@ function Window:SelectTab(tab, instant)
 	self:_moveIndicator(tab, instant or prev == nil)
 
 	local function swap()
-		for _, t in self.Tabs do
-			t.Page.Visible = t == self.Active
-		end
-		self.HeaderLabel.Text = self.Active.Title
+		self:_showActive()
 	end
 
 	if instant or not prev then
@@ -1998,7 +2055,8 @@ function Window:SelectTab(tab, instant)
 	self.Sound:Play("Tab")
 	onDone(tween(self.Cover, { BackgroundTransparency = 0 }, 0.08, Enum.EasingStyle.Quad), function()
 		swap()
-		local page = self.Active.Page
+		local active = self.Active
+		local page = (active.LockPanel and active.LockPanel.Visible) and active.LockPanel or active.Page
 		page.Position = UDim2.fromOffset(0, 14)
 		tween(page, { Position = UDim2.fromOffset(0, 0) }, 0.36)
 		tween(self.Cover, { BackgroundTransparency = 1 }, 0.26, Enum.EasingStyle.Quad)
@@ -2287,6 +2345,9 @@ function Section:_row(cfg, opts)
 	end
 
 	table.insert(self.Rows, r)
+	if cfg.Premium then
+		w:_lockRow(r)
+	end
 	self:_reflow()
 	return r
 end
@@ -3360,6 +3421,7 @@ local FADE_PROPS = {
 	Frame = { "BackgroundTransparency" },
 	TextLabel = { "BackgroundTransparency", "TextTransparency" },
 	TextButton = { "BackgroundTransparency", "TextTransparency" },
+	TextBox = { "BackgroundTransparency", "TextTransparency" },
 	UIStroke = { "Transparency" },
 }
 
@@ -3537,6 +3599,530 @@ function Window:Dialog(cfg)
 	tween(scale, { Scale = 1 }, 0.32)
 
 	return { Close = close, Frame = card }
+end
+
+--------------------------------------------------------------------------------
+-- Key system & tiers
+-- KeySystem = { Validate = function(key) return ok, tierOrMessage end, ... }
+-- Mark any tab or element with Premium = true to lock it for the Free tier.
+--------------------------------------------------------------------------------
+
+local function actionButton(parent, text, style, order)
+	local btn = create("TextButton", {
+		Text = text,
+		AutoButtonColor = false,
+		FontFace = Fonts.Medium,
+		TextSize = 14,
+		Size = UDim2.fromOffset(0, 36),
+		BorderSizePixel = 0,
+		LayoutOrder = order,
+		Parent = parent,
+	}, { corner(6), create("UIFlexItem", { FlexMode = Enum.UIFlexMode.Fill }) })
+	local st = stroke(C("StrokeStrong"), 1, 0, "Inner")
+	st.Parent = btn
+	local scale = create("UIScale", { Parent = btn })
+	local hovered, pressed = false, false
+	local function paint(t)
+		t = t or 0.14
+		local bg, fg
+		if style == "Primary" then
+			bg = pressed and C("AccentPress") or (hovered and C("AccentHover") or C("Accent"))
+			fg = C("OnAccent")
+		else
+			bg = pressed and C("SurfacePress") or (hovered and C("ControlHover") or C("Control"))
+			fg = C("Text")
+		end
+		tween(btn, { BackgroundColor3 = bg, TextColor3 = fg }, t)
+		tween(st, { Color = C("StrokeStrong"), Transparency = style == "Primary" and 1 or 0 }, t)
+	end
+	paint(0)
+	btn.MouseEnter:Connect(function()
+		hovered = true
+		paint()
+	end)
+	btn.MouseLeave:Connect(function()
+		hovered, pressed = false, false
+		paint()
+		tween(scale, { Scale = 1 }, 0.2)
+	end)
+	btn.InputBegan:Connect(function(input)
+		if isPress(input) then
+			pressed = true
+			paint(0.06)
+			tween(scale, { Scale = 0.97 }, 0.08, Enum.EasingStyle.Quad)
+		end
+	end)
+	btn.InputEnded:Connect(function(input)
+		if isPress(input) then
+			pressed = false
+			paint()
+			tween(scale, { Scale = 1 }, 0.25)
+		end
+	end)
+	return btn
+end
+
+function Window:SetTier(tier)
+	self.Tier = tier or "Free"
+	self.IsPremium = self.Tier ~= "Free"
+	self:_paintTier(0.25)
+	self:_refreshLocks()
+	safeCall(self.Config.OnTierChanged, self.Tier)
+end
+
+function Window:GetTier()
+	return self.Tier
+end
+
+function Window:_paintTier(t)
+	local chip = self.TierChip
+	if not chip then
+		return
+	end
+	chip.Text = self.Tier or ""
+	tween(chip, {
+		BackgroundColor3 = self.IsPremium and C("Accent") or C("Control"),
+		TextColor3 = self.IsPremium and C("OnAccent") or C("SubText"),
+	}, t or 0)
+end
+
+function Window:_refreshLocks()
+	for _, r in self._locks do
+		if r.Lock and r.Lock.Parent then
+			r.Lock.Visible = not self.IsPremium
+		end
+	end
+	for _, tab in self.Tabs do
+		if tab.NavLock then
+			tab.NavLock.Frame.Visible = not self.IsPremium
+		end
+	end
+	self:_showActive()
+end
+
+function Window:_lockRow(r)
+	local cover = create("TextButton", {
+		Name = "Locked",
+		Text = "",
+		AutoButtonColor = false,
+		Position = UDim2.fromOffset(1, 1),
+		Size = UDim2.new(1, -2, 1, -2),
+		BackgroundTransparency = 0.3,
+		BorderSizePixel = 0,
+		ZIndex = 8,
+		Visible = not self.IsPremium,
+		Parent = r.Row,
+	}, { corner(6) })
+	self:_theme(cover, { BackgroundColor3 = "Surface" })
+	local chip = create("Frame", {
+		Name = "Chip",
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -15, 0.5, 0),
+		Size = UDim2.fromOffset(0, 24),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BorderSizePixel = 0,
+		Parent = cover,
+	}, { corner(FULL), pad(9, 11, 0, 0), list(Enum.FillDirection.Horizontal, 6, Enum.VerticalAlignment.Center) })
+	self:_theme(chip, { BackgroundColor3 = "Control" })
+	local cs = stroke(C("StrokeStrong"), 1, 0, "Inner")
+	cs.Parent = chip
+	self:_theme(cs, { Color = "StrokeStrong" })
+	local lock = glyph("lock", 12, C("SubText"))
+	lock.Frame.LayoutOrder = 1
+	lock.Frame.Parent = chip
+	self:_paint(function(t)
+		lock:SetColor(C("SubText"), t)
+	end)
+	local l = label({
+		Text = "Premium",
+		FontFace = Fonts.SemiBold,
+		TextSize = 12,
+		AutomaticSize = Enum.AutomaticSize.X,
+		Size = UDim2.fromOffset(0, 16),
+		LayoutOrder = 2,
+		Parent = chip,
+	})
+	self:_theme(l, { TextColor3 = "Text" })
+	cover.Activated:Connect(function()
+		self.Sound:Play("Error")
+		if self.Config.KeySystem then
+			self:PromptKey()
+		else
+			Bramble:Notify({ Title = "Premium feature", Content = "This needs a Premium key.", Type = "Warning" })
+		end
+	end)
+	r.Lock = cover
+	table.insert(self._locks, r)
+end
+
+function Window:_lockPanel(tab, cfg)
+	local panel = create("Frame", {
+		Name = "Locked_" .. tab.Title,
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Visible = false,
+		Parent = self.Pages,
+	})
+	local col = create("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.42),
+		Size = UDim2.fromOffset(320, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = panel,
+	}, { list(Enum.FillDirection.Vertical, 8, nil, Enum.HorizontalAlignment.Center) })
+	local lock = glyph("lock", 30, C("Muted"))
+	lock.Frame.LayoutOrder = 1
+	lock.Frame.Parent = col
+	self:_paint(function(t)
+		lock:SetColor(C("Muted"), t)
+	end)
+	local title = label({
+		Text = "Premium tab",
+		FontFace = Fonts.SemiBold,
+		TextSize = 18,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		Size = UDim2.new(1, 0, 0, 24),
+		LayoutOrder = 2,
+		Parent = col,
+	})
+	self:_theme(title, { TextColor3 = "Text" })
+	local desc = label({
+		Text = cfg.LockedText or ("Enter a Premium key to use " .. tab.Title .. "."),
+		TextSize = 14,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		TextWrapped = true,
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		LayoutOrder = 3,
+		Parent = col,
+	})
+	self:_theme(desc, { TextColor3 = "SubText" })
+	if self.Config.KeySystem then
+		create("Frame", { Size = UDim2.fromOffset(1, 6), BackgroundTransparency = 1, LayoutOrder = 4, Parent = col })
+		local holder = create("Frame", {
+			Size = UDim2.fromOffset(150, 36),
+			BackgroundTransparency = 1,
+			LayoutOrder = 5,
+			Parent = col,
+		}, { list(Enum.FillDirection.Horizontal, 0) })
+		local b = actionButton(holder, "Enter key", "Primary", 1)
+		self:_paint(function()
+			b.BackgroundColor3 = C("Accent")
+			b.TextColor3 = C("OnAccent")
+		end)
+		b.Activated:Connect(function()
+			self.Sound:Play("Click")
+			self:PromptKey()
+		end)
+	end
+	return panel
+end
+
+function Window:PromptKey()
+	if self._keyOpen or not self.Config.KeySystem or self.Destroyed then
+		return
+	end
+	self:_keyScreen(true, function() end)
+end
+
+function Window:_keyScreen(reprompt, done)
+	local ks = type(self.Config.KeySystem) == "table" and self.Config.KeySystem or {}
+	self._keyOpen = true
+	self._gated = not reprompt
+
+	local layer = create("Frame", {
+		Name = "KeySystem",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = C("Overlay"),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Active = true,
+		ZIndex = 90,
+		Parent = self.Gui,
+	})
+	tween(layer, { BackgroundTransparency = 0.4 }, 0.25, Enum.EasingStyle.Quad)
+
+	local holder = create("Frame", {
+		Name = "Holder",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(ks.Width or 420, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		ZIndex = 91,
+		Parent = layer,
+	})
+	local scale = create("UIScale", { Scale = self.BaseScale * 1.03, Parent = holder })
+	tween(scale, { Scale = self.BaseScale }, 0.4)
+	local shadows = shadow(holder, 10)
+	for i, l in shadows do
+		tween(l, { BackgroundTransparency = shadowTarget(i) }, 0.35)
+	end
+
+	local card = create("Frame", {
+		Name = "Card",
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundColor3 = C("Content"),
+		BorderSizePixel = 0,
+		ZIndex = 2,
+		Parent = holder,
+	}, { corner(10), pad(28, 28, 26, 24), list(Enum.FillDirection.Vertical, 12) })
+	stroke(C("StrokeStrong"), 1, 0, "Inner").Parent = card
+
+	local head = create("Frame", {
+		Size = UDim2.new(1, 0, 0, 26),
+		BackgroundTransparency = 1,
+		LayoutOrder = 1,
+		Parent = card,
+	}, { list(Enum.FillDirection.Horizontal, 10, Enum.VerticalAlignment.Center) })
+	local mark = glyph(self.Config.Icon or "bramble", 20, C("Accent"))
+	mark.Frame.LayoutOrder = 1
+	mark.Frame.Parent = head
+	label({
+		Text = ks.Title or "Enter your key",
+		FontFace = Fonts.SemiBold,
+		TextSize = 20,
+		TextColor3 = C("Text"),
+		AutomaticSize = Enum.AutomaticSize.X,
+		Size = UDim2.fromOffset(0, 26),
+		LayoutOrder = 2,
+		Parent = head,
+	})
+	label({
+		Text = ks.Note or "Paste your key to unlock Premium, or carry on with the free features.",
+		TextSize = 14,
+		RichText = true,
+		TextWrapped = true,
+		TextColor3 = C("SubText"),
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		LayoutOrder = 2,
+		Parent = card,
+	})
+
+	local field = create("Frame", {
+		Name = "Field",
+		Size = UDim2.new(1, 0, 0, 42),
+		BackgroundColor3 = C("Control"),
+		BorderSizePixel = 0,
+		LayoutOrder = 3,
+		Parent = card,
+	}, { corner(6) })
+	stroke(C("StrokeStrong"), 1, 0, "Inner").Parent = field
+	local box = create("TextBox", {
+		Name = "Key",
+		Text = ks.Key or "",
+		PlaceholderText = ks.Placeholder or "Paste your key",
+		PlaceholderColor3 = C("Muted"),
+		TextColor3 = C("Text"),
+		FontFace = Fonts.Mono,
+		TextSize = 14,
+		ClearTextOnFocus = false,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(14, 0),
+		Size = UDim2.new(1, -28, 1, 0),
+		ClipsDescendants = true,
+		Parent = field,
+	})
+	local underline = create("Frame", {
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, 0),
+		Size = UDim2.new(0, 0, 0, 2),
+		BackgroundColor3 = C("Accent"),
+		BorderSizePixel = 0,
+		Parent = field,
+	}, { corner(FULL) })
+
+	local status = label({
+		Name = "Status",
+		Text = "",
+		TextSize = 13,
+		TextWrapped = true,
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		Visible = false,
+		LayoutOrder = 4,
+		Parent = card,
+	})
+
+	local linkBox
+	if ks.GetKeyLink then
+		linkBox = create("TextBox", {
+			Name = "Link",
+			Text = ks.GetKeyLink,
+			TextEditable = false,
+			ClearTextOnFocus = false,
+			FontFace = Fonts.Mono,
+			TextSize = 12,
+			TextColor3 = C("SubText"),
+			TextXAlignment = Enum.TextXAlignment.Left,
+			BackgroundColor3 = C("Base"),
+			BorderSizePixel = 0,
+			Size = UDim2.new(1, 0, 0, 32),
+			ClipsDescendants = true,
+			Visible = false,
+			LayoutOrder = 5,
+			Parent = card,
+		}, { corner(6), pad(12, 12, 0, 0) })
+	end
+
+	create("Frame", { Size = UDim2.new(1, 0, 0, 2), BackgroundTransparency = 1, LayoutOrder = 6, Parent = card })
+	local buttons = create("Frame", {
+		Name = "Buttons",
+		Size = UDim2.new(1, 0, 0, 36),
+		BackgroundTransparency = 1,
+		LayoutOrder = 7,
+		Parent = card,
+	}, { list(Enum.FillDirection.Horizontal, 8, Enum.VerticalAlignment.Center) })
+	local n = 0
+	local getBtn, freeBtn
+	if ks.GetKeyLink or ks.OnGetKey then
+		n += 1
+		getBtn = actionButton(buttons, "Get key", "Secondary", n)
+	end
+	if reprompt or ks.AllowFree ~= false then
+		n += 1
+		freeBtn = actionButton(buttons, reprompt and "Not now" or "Continue free", "Secondary", n)
+	end
+	local unlock = actionButton(buttons, "Unlock", "Primary", n + 1)
+
+	local captured = captureFade(card)
+	applyFade(captured, false)
+	applyFade(captured, true, 0.22)
+
+	local function setStatus(text, tone)
+		status.Visible = text ~= nil and text ~= ""
+		status.Text = text or ""
+		status.TextColor3 = C(tone or "SubText")
+	end
+
+	local function shake()
+		task.spawn(function()
+			for _, dx in { 9, -7, 5, -3, 1, 0 } do
+				tween(holder, { Position = UDim2.new(0.5, dx, 0.5, 0) }, 0.045, Enum.EasingStyle.Sine)
+				task.wait(0.045)
+			end
+		end)
+	end
+
+	local closed = false
+	local function close(tier)
+		if closed then
+			return
+		end
+		closed = true
+		if tier then
+			self:SetTier(tier)
+		end
+		self._keyOpen = false
+		self._gated = false
+		tween(scale, { Scale = self.BaseScale * 0.97 }, 0.2, Enum.EasingStyle.Quad)
+		for _, l in shadows do
+			tween(l, { BackgroundTransparency = 1 }, 0.15)
+		end
+		applyFade(captureFade(card), false, 0.16)
+		onDone(tween(layer, { BackgroundTransparency = 1 }, 0.22, Enum.EasingStyle.Quad), function()
+			layer:Destroy()
+		end)
+		done()
+	end
+
+	local validate = ks.Validate
+		or function(key)
+			for _, k in ks.Keys or {} do
+				if k == key then
+					return true, "Premium"
+				end
+			end
+			return false, "That key isn't valid. Check it and try again."
+		end
+
+	local busy = false
+	local function submit()
+		if busy or closed then
+			return
+		end
+		local key = string.match(box.Text, "^%s*(.-)%s*$") or ""
+		if key == "" then
+			setStatus("Paste a key first.", "Warning")
+			shake()
+			return
+		end
+		busy = true
+		unlock.Text = "Checking…"
+		setStatus("Checking your key…", "Muted")
+		task.spawn(function()
+			local ok, valid, info = pcall(validate, key)
+			busy = false
+			if closed then
+				return
+			end
+			unlock.Text = "Unlock"
+			if ok and valid then
+				local tier = (type(info) == "string" and info) or (type(valid) == "string" and valid) or "Premium"
+				self.Key = key
+				setStatus("Key accepted.", "Success")
+				self.Sound:Play("ToggleOn")
+				safeCall(ks.OnSuccess, key, tier)
+				task.wait(0.35)
+				close(tier)
+			else
+				if not ok then
+					warn("[Bramble] key check errored: " .. tostring(valid))
+				end
+				local msg = (not ok and "Couldn't check the key right now. Try again in a moment.")
+					or (type(info) == "string" and info)
+					or "That key didn't work. Check it and try again."
+				setStatus(msg, "Danger")
+				self.Sound:Play("Error")
+				shake()
+				safeCall(ks.OnFail, key, msg)
+			end
+		end)
+	end
+
+	box.Focused:Connect(function()
+		tween(underline, { Size = UDim2.new(1, -12, 0, 2) }, 0.3)
+		tween(field, { BackgroundColor3 = C("Base") }, 0.16)
+	end)
+	box.FocusLost:Connect(function(enter)
+		tween(underline, { Size = UDim2.new(0, 0, 0, 2) }, 0.2)
+		tween(field, { BackgroundColor3 = C("Control") }, 0.16)
+		if enter then
+			submit()
+		end
+	end)
+	unlock.Activated:Connect(function()
+		self.Sound:Play("Click")
+		submit()
+	end)
+	if freeBtn then
+		freeBtn.Activated:Connect(function()
+			self.Sound:Play("Click")
+			close(not reprompt and "Free" or nil)
+		end)
+	end
+	if getBtn then
+		getBtn.Activated:Connect(function()
+			self.Sound:Play("Click")
+			if linkBox then
+				linkBox.Visible = true
+				linkBox.TextTransparency = 0
+				linkBox.BackgroundTransparency = 0
+				setStatus("Copy the link below (Ctrl+C) to get a key, then paste it above.", "SubText")
+				linkBox:CaptureFocus()
+				linkBox.SelectionStart = 1
+				linkBox.CursorPosition = #linkBox.Text + 1
+			end
+			safeCall(ks.OnGetKey, ks.GetKeyLink)
+		end)
+	end
+	if ks.Key and ks.Key ~= "" then
+		task.defer(submit)
+	end
 end
 
 --------------------------------------------------------------------------------

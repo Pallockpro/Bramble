@@ -27,6 +27,21 @@ local Window = Bramble:CreateWindow({
 		Subtitle = "A small interface kit for Roblox experiences",
 		ButtonText = "Get started",
 	},
+	-- Key system: shown after the welcome screen. Anything marked Premium = true
+	-- stays locked until a key returns a Premium tier. Free/Premium shows in the title bar.
+	KeySystem = {
+		Title = "Enter your key",
+		Note = "Free unlocks the basics. A Premium key unlocks everything.",
+		GetKeyLink = "https://example.com/get-key", -- your key page
+		AllowFree = true,
+		-- Demo only: replace with Validate below once your key service is set up.
+		Keys = { "BRAMBLE-PREMIUM-DEMO" },
+		-- Validate = function(key)
+		-- 	-- Check the key with your provider here. Return:
+		-- 	--   true, "Premium"        -> unlocked
+		-- 	--   false, "Key expired"   -> message shown under the field
+		-- end,
+	},
 })
 
 -- Optional addons: put addon ModuleScripts in a Folder named "BrambleAddons"
@@ -73,6 +88,15 @@ Movement:Slider({
 			h.UseJumpPower = false
 			h.JumpHeight = value
 		end
+	end,
+})
+Movement:Toggle({
+	Title = "Double jump",
+	Desc = "Jump again in mid-air.",
+	Icon = "star",
+	Premium = true,
+	Callback = function(on)
+		print("Double jump:", on)
 	end,
 })
 Movement:Toggle({
@@ -284,7 +308,7 @@ Menu:Button({
 	end,
 })
 
-useAddon("Stats")
+useAddon("Stats", { Premium = true })
 
 local About = Window:Tab({ Title = "About", Icon = "info" })
 About:Section("Bramble UI")

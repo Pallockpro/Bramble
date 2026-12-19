@@ -16,7 +16,11 @@ local Stats = {
 function Stats.Init(window, options, Bramble)
 	local player = Players.LocalPlayer
 
-	local tab = window:Tab({ Title = options.Title or "Stats", Icon = options.Icon or "chart" })
+	local tab = window:Tab({
+		Title = options.Title or "Stats",
+		Icon = options.Icon or "chart",
+		Premium = options.Premium,
+	})
 
 	local live = tab:Section("Live")
 	local fps = live:Paragraph({ Title = "Frame rate", Desc = "Measuring…", Icon = "monitor" })
