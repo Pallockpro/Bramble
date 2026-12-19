@@ -1,0 +1,306 @@
+1:"$Sreact.fragment"
+2:"/Bramble/_next/static/chunks/44j_gg4450gfd.js"
+3:"/Bramble/_next/static/chunks/2u-4c7fman6-7.js"
+4:"/Bramble/_next/static/chunks/1r61dxmnd301l.js"
+5:"/Bramble/_next/static/chunks/02q5p1isql6gb.js"
+6:I[65583,["$2","$3","$4","$5"],"default"]
+7:I[39756,["$2","$3","$4","$5"],"default"]
+8:I[37457,["$2","$3","$4","$5"],"default"]
+9:"/Bramble/_next/static/chunks/36rpoevw21h5_.js"
+a:I[22016,["$2","$3","$4","$5","$9"],""]
+13:I[50032,["$2","$3","$4","$5","$9"],"default"]
+14:I[53959,["$2","$3","$4","$5","$9"],"default"]
+1b:"ViewportBoundary"
+1c:I[97367,["$2","$3","$4","$5"],"$1b"]
+1d:"MetadataBoundary"
+1e:I[97367,["$2","$3","$4","$5"],"$1d"]
+1f:"$Sreact.suspense"
+20:I[27201,["$2","$3","$4","$5"],"IconMark"]
+:HL["/Bramble/_next/static/chunks/3pn89t1weulyd.css","style"]
+:HL["/Bramble/logo.svg","image"]
+c:X
+f:X
+f:C
+15:T3718,<h1 id="bramble-pro">Bramble Pro</h1>
+<p>Bramble Pro is the paid edition of Bramble UI. It is the same single file and the same API, so
+any script written for the free version runs on Pro without changes. Pro adds more looks, more
+sounds, more icons, two new elements, saved configs and a ready-made settings page.</p>
+<h2 id="loading-pro">Loading Pro</h2>
+<p>You get <code>BramblePro.luau</code> after buying. Use it exactly like the free file: as a ModuleScript,
+or from your own host with <code>loadstring</code>.</p>
+<pre><code class="hljs language-lua"><span class="hljs-keyword">local</span> Bramble = <span class="hljs-built_in">loadstring</span>(game:HttpGet(<span class="hljs-string">&quot;https://your-host/BramblePro.luau&quot;</span>))()
+<span class="hljs-built_in">print</span>(Bramble.Edition) <span class="hljs-comment">--&gt; &quot;Pro&quot;</span>
+</code></pre><p>Please don&#39;t post the file publicly or resell it. Host it somewhere private, or inline it into
+your obfuscated script.</p>
+<h2 id="window-options">Window options</h2>
+<p>Everything from <a href="/Bramble/docs/">DOCS.md</a> still works. Pro adds these options to <code>CreateWindow</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Type</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Appearance</code></td>
+<td>table</td>
+<td>Starting look, same shape as <code>Window:GetAppearance()</code> (see below).</td>
+</tr>
+<tr>
+<td><code>SoundPack</code></td>
+<td>string</td>
+<td><code>&quot;Classic&quot;</code>, <code>&quot;Soft&quot;</code>, <code>&quot;Crisp&quot;</code>, <code>&quot;Deep&quot;</code>, <code>&quot;Chime&quot;</code> or <code>&quot;Arcade&quot;</code>.</td>
+</tr>
+<tr>
+<td><code>HoverSounds</code></td>
+<td>boolean</td>
+<td>A faint tick when the pointer moves over a row.</td>
+</tr>
+<tr>
+<td><code>StartupSound</code></td>
+<td>boolean</td>
+<td>Plays a short rising chord the first time the window opens.</td>
+</tr>
+<tr>
+<td><code>Watermark</code></td>
+<td>boolean or table</td>
+<td>Shows the watermark. A table is passed to <code>Window:Watermark</code>.</td>
+</tr>
+<tr>
+<td><code>AutoLoad</code></td>
+<td>boolean</td>
+<td>Loads the config the player marked &quot;Load on start&quot;.</td>
+</tr>
+<tr>
+<td><code>ConfigFolder</code></td>
+<td>string</td>
+<td>Where configs are saved. Default <code>Bramble/&lt;Title&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>OnConfigSaved</code></td>
+<td>function(name)</td>
+<td>Called after a config is saved.</td>
+</tr>
+<tr>
+<td><code>OnConfigLoaded</code></td>
+<td>function(name)</td>
+<td>Called after a config is loaded.</td>
+</tr>
+<tr>
+<td><code>OnAppearanceChanged</code></td>
+<td>function(what, value)</td>
+<td>Called when transparency, roundness, font or scale changes.</td>
+</tr>
+</tbody></table>
+<pre><code class="hljs language-lua"><span class="hljs-keyword">local</span> Window = Bramble:CreateWindow({
+	Title = <span class="hljs-string">&quot;My Script&quot;</span>,
+	SoundPack = <span class="hljs-string">&quot;Chime&quot;</span>,
+	StartupSound = <span class="hljs-literal">true</span>,
+	AutoLoad = <span class="hljs-literal">true</span>,
+	Appearance = { Theme = <span class="hljs-string">&quot;Midnight&quot;</span>, Accent = <span class="hljs-string">&quot;#7C9CFF&quot;</span>, Roundness = <span class="hljs-number">1.4</span>, Font = <span class="hljs-string">&quot;Montserrat&quot;</span> },
+})
+Window:SettingsTab()
+</code></pre><h2 id="themes-and-accents">Themes and accents</h2>
+<p>Pro adds eight themes to Dark and Light:</p>
+<table>
+<thead>
+<tr>
+<th>Dark</th>
+<th>Light</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Midnight, Mocha, Forest, Ocean, Plum, OLED</td>
+<td>Paper, Frost</td>
+</tr>
+</tbody></table>
+<p>And six accents to the free five: Lilac, Ember, Mint, Gold, Sky, Coral.</p>
+<pre><code class="hljs language-lua">Bramble:SetTheme(<span class="hljs-string">&quot;Mocha&quot;</span>)
+Bramble:SetAccent(<span class="hljs-string">&quot;Gold&quot;</span>)      <span class="hljs-comment">-- a name</span>
+Bramble:SetAccent(<span class="hljs-string">&quot;#FF7A59&quot;</span>)   <span class="hljs-comment">-- or any hex / Color3</span>
+</code></pre><p><code>Bramble.ThemeList</code> and <code>Bramble.AccentList</code> hold the names in display order, handy for your
+own dropdowns.</p>
+<h2 id="appearance">Appearance</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Range</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Window:SetTransparency(alpha)</code></td>
+<td>0 to 0.6</td>
+<td>Fades the whole window.</td>
+</tr>
+<tr>
+<td><code>Window:SetRoundness(scale)</code></td>
+<td>0 to 2.5</td>
+<td>Multiplies every corner radius. 0 is square.</td>
+</tr>
+<tr>
+<td><code>Window:SetFont(name)</code></td>
+<td>see below</td>
+<td>Changes the body font everywhere. Code text stays monospace.</td>
+</tr>
+<tr>
+<td><code>Window:SetScale(scale)</code></td>
+<td>0.6 to 1.4</td>
+<td>On top of the automatic small-screen scaling.</td>
+</tr>
+<tr>
+<td><code>Window:GetAppearance()</code></td>
+<td></td>
+<td>Returns a table you can save.</td>
+</tr>
+<tr>
+<td><code>Window:SetAppearance(t)</code></td>
+<td></td>
+<td>Applies a table from <code>GetAppearance</code>. Missing keys are left alone.</td>
+</tr>
+</tbody></table>
+<p>Fonts: Builder Sans, Gotham, Montserrat, Nunito, Roboto, Source Sans, Ubuntu, Titillium
+(<code>Bramble.FontList</code>).</p>
+<pre><code class="hljs language-lua"><span class="hljs-keyword">local</span> look = Window:GetAppearance()
+<span class="hljs-comment">-- { Theme, Accent (hex), Transparency, Roundness, Font, Scale, SoundPack, Volume }</span>
+</code></pre><p>Elements added later pick up the current roundness and font automatically.</p>
+<h2 id="sounds">Sounds</h2>
+<p>Pro adds eleven sounds. All of them are built from Roblox&#39;s own UI click at different pitches
+and timings, so nothing needs to be uploaded.</p>
+<table>
+<thead>
+<tr>
+<th>Sound</th>
+<th>Where it plays</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Success</code></td>
+<td>Success notifications</td>
+</tr>
+<tr>
+<td><code>Warning</code></td>
+<td>Warning notifications</td>
+</tr>
+<tr>
+<td><code>Unlock</code></td>
+<td>Yours to use, for example after a key is accepted</td>
+</tr>
+<tr>
+<td><code>Hover</code></td>
+<td>Rows, when hover sounds are on</td>
+</tr>
+<tr>
+<td><code>Pop</code>, <code>Select</code>, <code>Back</code>, <code>Copy</code></td>
+<td>Yours to use</td>
+</tr>
+<tr>
+<td><code>Save</code>, <code>Delete</code></td>
+<td>The config buttons in the settings tab</td>
+</tr>
+<tr>
+<td><code>Startup</code></td>
+<td>First open, when <code>StartupSound = true</code></td>
+</tr>
+</tbody></table>
+<pre><code class="hljs language-lua">Window:PlaySound(<span class="hljs-string">&quot;Unlock&quot;</span>)
+Window:SetSoundPack(<span class="hljs-string">&quot;Arcade&quot;</span>)
+Window:SetVolume(<span class="hljs-number">0.8</span>)          <span class="hljs-comment">-- 0 to 2</span>
+Window:SetHoverSounds(<span class="hljs-literal">true</span>)
+</code></pre><p><strong>Sound packs</strong> change the pitch, loudness and speed of every sound at once: Classic, Soft,
+Crisp, Deep, Chime (adds a soft harmony) and Arcade (high and quick).</p>
+<p><strong>Your own sounds:</strong></p>
+<pre><code class="hljs language-lua"><span class="hljs-comment">-- A chord built from the default click: each note is { pitch, delay, volume }</span>
+Bramble:AddSound(<span class="hljs-string">&quot;LevelUp&quot;</span>, { Volume = <span class="hljs-number">0.3</span>, Notes = { { <span class="hljs-number">1</span>, <span class="hljs-number">0</span> }, { <span class="hljs-number">1.26</span>, <span class="hljs-number">0.08</span> }, { <span class="hljs-number">1.5</span>, <span class="hljs-number">0.16</span> } } })
+
+<span class="hljs-comment">-- Or your own audio asset</span>
+Bramble:AddSound(<span class="hljs-string">&quot;Coin&quot;</span>, { Id = <span class="hljs-string">&quot;rbxassetid://1234567890&quot;</span>, Volume = <span class="hljs-number">0.4</span> })
+
+Window:PlaySound(<span class="hljs-string">&quot;LevelUp&quot;</span>)
+</code></pre><h2 id="icons">Icons</h2>
+<p>Pro adds 56 icons. Use them anywhere an <code>Icon</code> is accepted.</p>
+<pre><code>ban battery bookmark bug calendar cart columns cpu crown droplet edit expand filter flame
+gauge gem ghost gift globe hash headphones help image inbox infinity key link logout medal
+mic move pause percent play power radar refresh rocket send server share sidebar signal
+skip snowflake sparkles stop tag terminal toggle <span class="hljs-built_in">type</span> unlock user-plus wallet wand wifi
+</code></pre><p><code>Bramble.ProIcons</code> is the sorted list.</p>
+<h2 id="colorpicker">ColorPicker</h2>
+<pre><code class="hljs language-lua"><span class="hljs-keyword">local</span> Picker = Section:ColorPicker({
+	Title = <span class="hljs-string">&quot;ESP colour&quot;</span>,
+	Desc = <span class="hljs-string">&quot;Click the swatch to open.&quot;</span>,
+	Default = <span class="hljs-string">&quot;#4FB0FF&quot;</span>,        <span class="hljs-comment">-- Color3, hex, or an accent name</span>
+	Flag = <span class="hljs-string">&quot;EspColour&quot;</span>,
+	Presets = { <span class="hljs-string">&quot;#FF5C5C&quot;</span>, <span class="hljs-string">&quot;#FFD166&quot;</span>, Color3.new(<span class="hljs-number">1</span>, <span class="hljs-number">1</span>, <span class="hljs-number">1</span>) }, <span class="hljs-comment">-- optional</span>
+	Callback = <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">(color)</span></span> <span class="hljs-keyword">end</span>,
+})
+
+Picker:Set(Color3.fromRGB(<span class="hljs-number">255</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>))
+Picker:Get()       <span class="hljs-comment">--&gt; Color3</span>
+Picker:Open()
+Picker:Close()
+</code></pre><p>It has a saturation and brightness square, a hue bar, a hex box and preset dots. While
+dragging, the callback runs at most 30 times a second.</p>
+<h2 id="progress">Progress</h2>
+<pre><code class="hljs language-lua"><span class="hljs-keyword">local</span> Bar = Section:Progress({ Title = <span class="hljs-string">&quot;Loading assets&quot;</span>, Value = <span class="hljs-number">0</span>, Max = <span class="hljs-number">100</span> })
+Bar:Set(<span class="hljs-number">42</span>)
+Bar:SetMax(<span class="hljs-number">250</span>)
+Bar:Get()
+
+<span class="hljs-comment">-- Custom readout</span>
+Section:Progress({ Title = <span class="hljs-string">&quot;Farm&quot;</span>, Max = <span class="hljs-number">500</span>, Format = <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">(v, max)</span></span> <span class="hljs-keyword">return</span> v .. <span class="hljs-string">&quot; / &quot;</span> .. <span class="hljs-built_in">max</span> <span class="hljs-keyword">end</span> })
+</code></pre><h2 id="configs">Configs</h2>
+<p>Configs save every element that has a <code>Flag</code>, its key bind, the window&#39;s look and the menu key.
+In an executor they are JSON files under <code>ConfigFolder</code>. In Studio, where there is no file
+access, they are kept in memory until you stop (<code>Bramble.ConfigStorage</code> is <code>&quot;files&quot;</code> or
+<code>&quot;memory&quot;</code>).</p>
+<pre><code class="hljs language-lua">Window:SaveConfig(<span class="hljs-string">&quot;legit&quot;</span>)
+Window:LoadConfig(<span class="hljs-string">&quot;legit&quot;</span>)
+Window:DeleteConfig(<span class="hljs-string">&quot;legit&quot;</span>)
+Window:ListConfigs()          <span class="hljs-comment">--&gt; { &quot;legit&quot;, &quot;rage&quot; }</span>
+Window:SetAutoload(<span class="hljs-string">&quot;legit&quot;</span>)   <span class="hljs-comment">-- nil to clear</span>
+Window:GetAutoload()
+Window:LoadAutoload()
+</code></pre><p><code>SaveConfig</code> and <code>LoadConfig</code> return <code>true</code>, or <code>false</code> and a message you can show the player.</p>
+<h2 id="settings-tab">Settings tab</h2>
+<p>One line builds a full settings page:</p>
+<pre><code class="hljs language-lua"><span class="hljs-keyword">local</span> Settings = Window:SettingsTab({
+	Title = <span class="hljs-string">&quot;Settings&quot;</span>,      <span class="hljs-comment">-- optional</span>
+	Icon = <span class="hljs-string">&quot;settings&quot;</span>,       <span class="hljs-comment">-- optional</span>
+	Appearance = <span class="hljs-literal">true</span>,       <span class="hljs-comment">-- theme, accent, font, transparency, roundness, size</span>
+	Interface = <span class="hljs-literal">true</span>,        <span class="hljs-comment">-- menu key, sounds, sound pack, volume, hover sounds, watermark, key pop-ups</span>
+	Configs = <span class="hljs-literal">true</span>,          <span class="hljs-comment">-- name box, save, list, load, delete, load on start</span>
+	Watermark = { Text = <span class="hljs-string">&quot;{title} · {fps} fps&quot;</span> }, <span class="hljs-comment">-- used when the player turns the watermark on</span>
+})
+</code></pre><p>Turn off any group with <code>false</code>. You can keep adding your own sections to the tab it returns,
+and <code>Settings.Controls</code> gives you the built-in controls (<code>Theme</code>, <code>Accent</code>, <code>Font</code>,
+<code>Transparency</code>, <code>Roundness</code>, <code>Scale</code>, <code>SoundPack</code>, <code>Volume</code>).</p>
+<h2 id="watermark">Watermark</h2>
+<p>A small draggable pill showing live info.</p>
+<pre><code class="hljs language-lua"><span class="hljs-keyword">local</span> Mark = Window:Watermark({
+	Text = <span class="hljs-string">&quot;{title}  ·  {fps} fps  ·  {ping} ms  ·  {time}&quot;</span>,
+	Position = <span class="hljs-string">&quot;BottomLeft&quot;</span>,   <span class="hljs-comment">-- TopLeft, TopRight, BottomLeft, BottomRight</span>
+})
+Mark:SetText(<span class="hljs-string">&quot;{name} · {tier}&quot;</span>)
+Mark:SetVisible(<span class="hljs-literal">false</span>)
+Mark:Destroy()
+</code></pre><p>Tokens: <code>{title}</code> <code>{fps}</code> <code>{ping}</code> <code>{time}</code> <code>{name}</code> <code>{tier}</code> <code>{players}</code>.</p>
+12:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","main",null,{"className":"mx-auto flex max-w-6xl gap-12 px-5 pt-10 pb-24","children":[["$","aside",null,{"className":"sticky top-24 hidden max-h-[calc(100dvh-7rem)] w-60 shrink-0 self-start overflow-y-auto pr-2 lg:block","children":["$","$L13",null,{"pages":[{"slug":"","file":"DOCS.md","title":"Documentation","short":"Getting started"},{"slug":"addons","file":"ADDONS.md","title":"Addons","short":"Writing addons"},{"slug":"pro","file":"PRO.md","title":"Bramble Pro","short":"Bramble Pro"}],"current":"pro","headings":[{"id":"loading-pro","text":"Loading Pro"},{"id":"window-options","text":"Window options"},{"id":"themes-and-accents","text":"Themes and accents"},{"id":"appearance","text":"Appearance"},{"id":"sounds","text":"Sounds"},{"id":"icons","text":"Icons"},{"id":"colorpicker","text":"ColorPicker"},{"id":"progress","text":"Progress"},{"id":"configs","text":"Configs"},{"id":"settings-tab","text":"Settings tab"},{"id":"watermark","text":"Watermark"}]}]}],["$","div",null,{"className":"min-w-0 flex-1","children":[["$","div",null,{"className":"mb-8 flex gap-2 overflow-x-auto lg:hidden","children":[["$","$La","",{"href":"/docs/","className":"shrink-0 rounded-lg border px-3 py-1.5 text-sm border-line text-fg-2","children":"Getting started"}],["$","$La","addons",{"href":"/docs/addons/","className":"shrink-0 rounded-lg border px-3 py-1.5 text-sm border-line text-fg-2","children":"Writing addons"}],["$","$La","pro",{"href":"/docs/pro/","className":"shrink-0 rounded-lg border px-3 py-1.5 text-sm border-fg-3 bg-ink-3 text-fg","children":"Bramble Pro"}]]}],["$","$L14",null,{"y":10,"children":["$","article",null,{"className":"prose max-w-3xl","dangerouslySetInnerHTML":{"__html":"$15"}}]}],"$L16","$L17"]}]]}],["$L18"],"$L19"]}],"p":"$@1a","v":null,"s":"$c"}}]]
+10:[["children",{"s":{"n":"slug","t":"d","k":"pro","s":[]},"h":131168,"d":{"r":["$","$1","c",{"children":[null,["$","$L7",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}]}]]}],"p":"$@11","v":"$f","s":"$c"},"c":"$Q12"}]]
+d:[["children",{"s":"docs","h":262240,"d":{"r":["$","$1","c",{"children":[null,["$","$L7",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}]}]]}],"p":"$@e","v":"$f","s":"$c"},"c":"$Q10"}]]
+0:{"t":{"t":{"s":"","h":262224,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/Bramble/_next/static/chunks/3pn89t1weulyd.css","precedence":"next"}],["$","script","script-0",{"src":"/Bramble/_next/static/chunks/44j_gg4450gfd.js","async":true}],["$","script","script-1",{"src":"/Bramble/_next/static/chunks/2u-4c7fman6-7.js","async":true}],["$","script","script-2",{"src":"/Bramble/_next/static/chunks/1r61dxmnd301l.js","async":true}],["$","script","script-3",{"src":"/Bramble/_next/static/chunks/02q5p1isql6gb.js","async":true}]],["$","html",null,{"lang":"en","className":"Ur3q_a_variable iaM1Ya_variable","children":["$","body",null,{"children":[["$","$L6",null,{}],["$","$L7",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}],"notFound":[["$","main",null,{"className":"mx-auto flex min-h-[60dvh] max-w-xl flex-col items-center justify-center px-5 text-center","children":[["$","div",null,{"className":"font-mono text-sm text-berry-2","children":"404"}],["$","h1",null,{"className":"mt-3 text-3xl font-semibold tracking-tight","children":"This page fell off the bush."}],["$","$La",null,{"href":"/","className":"mt-8 rounded-lg border border-line-2 px-4 py-2 text-sm hover:bg-ink-3","children":"Back home"}]]}],[]]}],["$","footer",null,{"className":"border-t border-line","children":["$","div",null,{"className":"mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 text-sm text-fg-3 sm:flex-row sm:items-center","children":[["$","div",null,{"className":"flex items-center gap-2.5","children":[["$","img",null,{"src":"/Bramble/logo.svg","width":18,"height":18,"alt":"","className":""}],["$","span",null,{"children":["© ",2026," Bramble UI. Not affiliated with Roblox."]}]]}],["$","div",null,{"className":"flex flex-wrap gap-5 sm:ml-auto","children":[["$","$La",null,{"href":"/docs/","className":"hover:text-fg","children":"Docs"}],["$","$La",null,{"href":"/docs/addons/","className":"hover:text-fg","children":"Addons"}],["$","$La",null,{"href":"/docs/pro/","className":"hover:text-fg","children":"Pro"}],["$","a",null,{"href":"https://github.com/Pallockpro/Bramble","target":"_blank","rel":"noreferrer","className":"hover:text-fg","children":"GitHub"}],""]}]]}]}]]}]}]]}],"p":"$@b","v":null,"s":"$c"},"c":"$Qd"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1c",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#0e0d0d"}]]}],["$","$L1e",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$1f",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Bramble Pro · Bramble UI"}],["$","meta","1",{"name":"description","content":"A client-side interface library for Roblox in one Luau file. Tabs, sliders, key binds, a key system, themes and addons."}],["$","link","2",{"rel":"icon","href":"/Bramble/logo.svg"}],["$","$L20","3",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@21","v":null,"s":"$c"}},"u":"$@22","b":"_CauiLUwocG5AKydLPT24"}
+23:I[97367,["$2","$3","$4","$5"],"OutletBoundary"]
+16:["$","div",null,{"className":"mt-16 grid max-w-3xl gap-3 sm:grid-cols-2","children":[["$","$La",null,{"href":"/docs/addons/","className":"rounded-xl border border-line p-4 transition-colors hover:border-line-2 hover:bg-ink-2","children":[["$","div",null,{"className":"text-xs text-fg-3","children":"Previous"}],["$","div",null,{"className":"mt-1 font-medium","children":"Writing addons"}]]}],"$undefined"]}]
+17:["$","p",null,{"className":"mt-10 max-w-3xl text-sm text-fg-3","children":["Something unclear?"," ",["$","a",null,{"className":"underline decoration-line-2 underline-offset-4 hover:text-fg","href":"https://github.com/Pallockpro/Bramble/blob/main/docs/PRO.md","target":"_blank","rel":"noreferrer","children":"Edit this page on GitHub"}],"."]}]
+18:["$","script","script-0",{"src":"/Bramble/_next/static/chunks/36rpoevw21h5_.js","async":true}]
+19:["$","$L23",null,{"children":["$","$1f",null,{"name":"Next.MetadataOutlet","children":"$@24"}]}]
+c:300
+24:null
+22:true
+c:C
+11:"$undefined"
+e:"$undefined"
+b:"$undefined"
+21:"$undefined"
+1a:"$undefined"

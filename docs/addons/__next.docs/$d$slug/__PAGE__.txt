@@ -1,0 +1,375 @@
+1:"$Sreact.fragment"
+2:"/Bramble/_next/static/chunks/44j_gg4450gfd.js"
+3:"/Bramble/_next/static/chunks/2u-4c7fman6-7.js"
+4:"/Bramble/_next/static/chunks/1r61dxmnd301l.js"
+5:"/Bramble/_next/static/chunks/02q5p1isql6gb.js"
+6:I[65583,["$2","$3","$4","$5"],"default"]
+7:I[39756,["$2","$3","$4","$5"],"default"]
+8:I[37457,["$2","$3","$4","$5"],"default"]
+9:"/Bramble/_next/static/chunks/36rpoevw21h5_.js"
+a:I[22016,["$2","$3","$4","$5","$9"],""]
+13:I[50032,["$2","$3","$4","$5","$9"],"default"]
+14:I[53959,["$2","$3","$4","$5","$9"],"default"]
+1b:"ViewportBoundary"
+1c:I[97367,["$2","$3","$4","$5"],"$1b"]
+1d:"MetadataBoundary"
+1e:I[97367,["$2","$3","$4","$5"],"$1d"]
+1f:"$Sreact.suspense"
+20:I[27201,["$2","$3","$4","$5"],"IconMark"]
+:HL["/Bramble/_next/static/chunks/3pn89t1weulyd.css","style"]
+:HL["/Bramble/logo.svg","image"]
+c:X
+f:X
+f:C
+15:T4a5c,<h1 id="writing-bramble-addons">Writing Bramble addons</h1>
+<p>An addon is a table with a <code>Name</code> and an <code>Init</code> function. A window loads it with <code>Window:Use</code>,
+and from <code>Init</code> it can add tabs, register new element types, add icons and add themes. The two
+addons in <a href="https://github.com/Pallockpro/Bramble/tree/main/addons"><code>addons/</code></a> are complete, working examples:</p>
+<ul>
+<li><a href="https://github.com/Pallockpro/Bramble/blob/main/addons/Stats.luau"><code>Stats.luau</code></a> adds a tab with live FPS, ping and player count.</li>
+<li><a href="https://github.com/Pallockpro/Bramble/blob/main/addons/Swatches.luau"><code>Swatches.luau</code></a> adds a new element type, <code>Section:Swatches{...}</code>.</li>
+</ul>
+<h2 id="the-shape-of-an-addon">The shape of an addon</h2>
+<pre><code class="hljs language-lua"><span class="hljs-keyword">local</span> MyAddon = {
+	Name = <span class="hljs-string">&quot;MyAddon&quot;</span>,     <span class="hljs-comment">-- used to stop the same addon loading twice in one window</span>
+	Version = <span class="hljs-string">&quot;1.0.0&quot;</span>,
+}
+
+<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">MyAddon.Init</span><span class="hljs-params">(window, options, Bramble)</span></span>
+	<span class="hljs-comment">-- window:  the Window that called :Use</span>
+	<span class="hljs-comment">-- options: the second argument to :Use (always a table)</span>
+	<span class="hljs-comment">-- Bramble: the library, so the addon never has to require it</span>
+	<span class="hljs-keyword">local</span> tab = window:Tab({ Title = options.Title <span class="hljs-keyword">or</span> <span class="hljs-string">&quot;My tab&quot;</span>, Icon = <span class="hljs-string">&quot;star&quot;</span> })
+	<span class="hljs-comment">-- ...</span>
+	<span class="hljs-keyword">return</span> { Tab = tab }  <span class="hljs-comment">-- whatever you return is what :Use returns</span>
+<span class="hljs-keyword">end</span>
+
+<span class="hljs-keyword">return</span> MyAddon
+</code></pre><p>Loading it:</p>
+<pre><code class="hljs language-lua"><span class="hljs-comment">-- from a ModuleScript</span>
+<span class="hljs-keyword">local</span> result = Window:Use(game.ReplicatedStorage.BrambleAddons.MyAddon, { Title = <span class="hljs-string">&quot;Extras&quot;</span> })
+
+<span class="hljs-comment">-- or from a URL</span>
+<span class="hljs-keyword">local</span> MyAddon = <span class="hljs-built_in">loadstring</span>(game:HttpGet(<span class="hljs-string">&quot;https://raw.githubusercontent.com/you/repo/main/MyAddon.luau&quot;</span>))()
+Window:Use(MyAddon, { Title = <span class="hljs-string">&quot;Extras&quot;</span> })
+</code></pre><p>If <code>Init</code> errors, Bramble prints a warning with the traceback and keeps running. Your addon
+can&#39;t take the window down with it.</p>
+<hr>
+<h2 id="adding-a-tab">Adding a tab</h2>
+<p>Use the same calls a script would. Pass <code>Premium</code> through if you want the host script to be
+able to lock your tab:</p>
+<pre><code class="hljs language-lua"><span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">Stats.Init</span><span class="hljs-params">(window, options)</span></span>
+	<span class="hljs-keyword">local</span> tab = window:Tab({
+		Title = options.Title <span class="hljs-keyword">or</span> <span class="hljs-string">&quot;Stats&quot;</span>,
+		Icon = options.Icon <span class="hljs-keyword">or</span> <span class="hljs-string">&quot;chart&quot;</span>,
+		Premium = options.Premium,
+	})
+	<span class="hljs-keyword">local</span> live = tab:Section(<span class="hljs-string">&quot;Live&quot;</span>)
+	<span class="hljs-keyword">local</span> fps = live:Paragraph({ Title = <span class="hljs-string">&quot;Frame rate&quot;</span>, Desc = <span class="hljs-string">&quot;Measuring…&quot;</span>, Icon = <span class="hljs-string">&quot;monitor&quot;</span> })
+
+	<span class="hljs-comment">-- window:Connect disconnects for you when the window is destroyed</span>
+	<span class="hljs-keyword">local</span> frames, elapsed = <span class="hljs-number">0</span>, <span class="hljs-number">0</span>
+	window:Connect(game:GetService(<span class="hljs-string">&quot;RunService&quot;</span>).Heartbeat, <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">(dt)</span></span>
+		frames += <span class="hljs-number">1</span>
+		elapsed += dt
+		<span class="hljs-keyword">if</span> elapsed &gt;= <span class="hljs-number">0.5</span> <span class="hljs-keyword">then</span>
+			fps:SetDesc(<span class="hljs-built_in">string</span>.<span class="hljs-built_in">format</span>(<span class="hljs-string">&quot;%d fps&quot;</span>, frames / elapsed))
+			frames, elapsed = <span class="hljs-number">0</span>, <span class="hljs-number">0</span>
+		<span class="hljs-keyword">end</span>
+	<span class="hljs-keyword">end</span>)
+
+	<span class="hljs-keyword">return</span> { Tab = tab }
+<span class="hljs-keyword">end</span>
+</code></pre><hr>
+<h3 id="tabs-that-load-slowly">Tabs that load slowly</h3>
+<p>If your addon&#39;s tab needs data before it can show anything, build it in <code>Load</code> instead of
+straight away. Bramble shows skeleton rows until <code>Load</code> returns:</p>
+<pre><code class="hljs language-lua"><span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">Leaderboard.Init</span><span class="hljs-params">(window, options)</span></span>
+	<span class="hljs-keyword">local</span> tab = window:Tab({
+		Title = <span class="hljs-string">&quot;Leaderboard&quot;</span>,
+		Icon = <span class="hljs-string">&quot;trophy&quot;</span>,
+		Load = <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">(tab)</span></span>
+			<span class="hljs-keyword">local</span> rows = fetchTopPlayers()   <span class="hljs-comment">-- may yield</span>
+			<span class="hljs-keyword">local</span> top = tab:Section(<span class="hljs-string">&quot;Top players&quot;</span>)
+			<span class="hljs-keyword">for</span> i, row <span class="hljs-keyword">in</span> rows <span class="hljs-keyword">do</span>
+				top:Paragraph({ Title = i .. <span class="hljs-string">&quot;. &quot;</span> .. row.name, Desc = row.score .. <span class="hljs-string">&quot; points&quot;</span> })
+			<span class="hljs-keyword">end</span>
+		<span class="hljs-keyword">end</span>,
+	})
+	<span class="hljs-keyword">return</span> { Tab = tab }
+<span class="hljs-keyword">end</span>
+</code></pre><hr>
+<h2 id="adding-a-new-element-type">Adding a new element type</h2>
+<p><code>Bramble:Element(name, build)</code> adds a method called <code>name</code> to every Tab and Section, in every
+window, including ones created later. Register it once, usually from your addon&#39;s <code>Init</code>:</p>
+<pre><code class="hljs language-lua">Bramble:Element(<span class="hljs-string">&quot;Counter&quot;</span>, <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">(section, cfg, kit)</span></span>
+	<span class="hljs-comment">-- 1. A standard row: title, description, icon, divider, hover, and Premium locking</span>
+	<span class="hljs-keyword">local</span> row = kit.row(section, cfg)
+
+	<span class="hljs-comment">-- 2. A standard element object: SetTitle / SetDesc / SetVisible / Destroy, plus Flag support</span>
+	<span class="hljs-keyword">local</span> el = kit.element(section, row, cfg)
+	<span class="hljs-keyword">local</span> value = cfg.Default <span class="hljs-keyword">or</span> <span class="hljs-number">0</span>
+
+	<span class="hljs-comment">-- 3. Your control, placed in row.Main (a horizontal list; your control sits on the right)</span>
+	<span class="hljs-keyword">local</span> button = kit.<span class="hljs-built_in">create</span>(<span class="hljs-string">&quot;TextButton&quot;</span>, {
+		Text = <span class="hljs-built_in">tostring</span>(value),
+		FontFace = kit.fonts.Medium,
+		TextSize = <span class="hljs-number">14</span>,
+		AutoButtonColor = <span class="hljs-literal">false</span>,
+		Size = UDim2.fromOffset(<span class="hljs-number">56</span>, <span class="hljs-number">30</span>),
+		LayoutOrder = <span class="hljs-number">3</span>,
+		Parent = row.Main,
+	}, { kit.corner(<span class="hljs-number">6</span>) })
+
+	<span class="hljs-comment">-- 4. Colours come from theme tokens, so the control follows theme and accent changes</span>
+	section.Window:Bind(button, { BackgroundColor3 = <span class="hljs-string">&quot;Control&quot;</span>, TextColor3 = <span class="hljs-string">&quot;Text&quot;</span> })
+
+	button.Activated:Connect(<span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">()</span></span>
+		section.Window.Sound:Play(<span class="hljs-string">&quot;Click&quot;</span>)
+		el:Set(value + <span class="hljs-number">1</span>)
+	<span class="hljs-keyword">end</span>)
+
+	<span class="hljs-comment">-- 5. Set / Get, with the same `silent` convention as the built-in elements</span>
+	<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">el:Set</span><span class="hljs-params">(v, silent)</span></span>
+		value = v
+		button.Text = <span class="hljs-built_in">tostring</span>(v)
+		<span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> silent <span class="hljs-keyword">then</span>
+			kit.safeCall(cfg.Callback, v)
+		<span class="hljs-keyword">end</span>
+	<span class="hljs-keyword">end</span>
+	<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">el:Get</span><span class="hljs-params">()</span></span>
+		<span class="hljs-keyword">return</span> value
+	<span class="hljs-keyword">end</span>
+
+	<span class="hljs-keyword">return</span> el
+<span class="hljs-keyword">end</span>)
+
+<span class="hljs-comment">-- Now any section can use it:</span>
+Section:Counter({ Title = <span class="hljs-string">&quot;Coins&quot;</span>, Default = <span class="hljs-number">3</span>, Flag = <span class="hljs-string">&quot;Coins&quot;</span>, Callback = <span class="hljs-built_in">print</span> })
+</code></pre><p>Because it goes through <code>kit.row</code>, <code>Premium = true</code> locks your element on the Free tier with no
+extra work, and <code>Flag</code> registers it in <code>Window.Flags</code>.</p>
+<p>To let players bind a key to it, add one line before <code>return el</code>:</p>
+<pre><code class="hljs language-lua">	kit.keybind(section, row, el, cfg, button, <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">()</span></span>
+		el:Set(value + <span class="hljs-number">1</span>)
+	<span class="hljs-keyword">end</span>)
+</code></pre><p>Names used by Bramble itself (<code>Section</code>, <code>Space</code>, <code>Select</code> and anything starting with <code>_</code>) are
+reserved.</p>
+<h3 id="what-kitrow-gives-you">What <code>kit.row</code> gives you</h3>
+<p><code>kit.row(section, cfg, opts)</code> returns a table:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Row</code></td>
+<td>The row frame (full width, height grows with content)</td>
+</tr>
+<tr>
+<td><code>Main</code></td>
+<td>Horizontal list holding the icon, the text stack and your control. Use <code>LayoutOrder = 3</code> or higher</td>
+</tr>
+<tr>
+<td><code>Stack</code></td>
+<td>Vertical list with the title and description</td>
+</tr>
+<tr>
+<td><code>Title</code>, <code>Desc</code></td>
+<td>The text labels</td>
+</tr>
+<tr>
+<td><code>Hit</code>, <code>OnHover</code>, <code>OnPress</code></td>
+<td>Only with <code>opts.Interactive = true</code>: a full-row button and hover/press hooks</td>
+</tr>
+</tbody></table>
+<p>For something that should sit under the title instead of to its right (like the slider track),
+parent it to <code>Row</code> and give it a <code>LayoutOrder</code> after <code>Main</code>.</p>
+<h3 id="the-kit">The kit</h3>
+<p><code>Bramble.Kit</code> (also passed to <code>build</code> as <code>kit</code>) holds the helpers the built-in elements use:</p>
+<table>
+<thead>
+<tr>
+<th>Helper</th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>kit.create(class, props, children)</code></td>
+<td><code>Instance.new</code> with properties and children</td>
+</tr>
+<tr>
+<td><code>kit.corner(radius)</code></td>
+<td><code>UICorner</code>; a number or a UDim</td>
+</tr>
+<tr>
+<td><code>kit.stroke(color, thickness, transparency, position)</code></td>
+<td><code>UIStroke</code>; position <code>&quot;Inner&quot;</code>, <code>&quot;Center&quot;</code> or <code>&quot;Outer&quot;</code></td>
+</tr>
+<tr>
+<td><code>kit.pad(left, right, top, bottom)</code></td>
+<td><code>UIPadding</code></td>
+</tr>
+<tr>
+<td><code>kit.list(direction, gap, vAlign, hAlign)</code></td>
+<td><code>UIListLayout</code></td>
+</tr>
+<tr>
+<td><code>kit.label(props)</code></td>
+<td><code>TextLabel</code> with Bramble&#39;s font and defaults</td>
+</tr>
+<tr>
+<td><code>kit.tween(inst, props, time, style, direction)</code></td>
+<td>Tween that respects Reduce Motion. Returns nil if instant</td>
+</tr>
+<tr>
+<td><code>kit.onDone(tween, fn)</code></td>
+<td>Runs <code>fn</code> when the tween completes (or right away if it was instant)</td>
+</tr>
+<tr>
+<td><code>kit.glyph(name, size, color)</code></td>
+<td>Icon: <code>{ Frame, SetColor(color, time) }</code></td>
+</tr>
+<tr>
+<td><code>kit.color(token)</code></td>
+<td>Current colour for a theme token (<code>&quot;Surface&quot;</code>, <code>&quot;Accent&quot;</code>, <code>&quot;Text&quot;</code>…)</td>
+</tr>
+<tr>
+<td><code>kit.fonts</code></td>
+<td><code>Regular</code>, <code>Medium</code>, <code>SemiBold</code>, <code>Bold</code>, <code>Mono</code></td>
+</tr>
+<tr>
+<td><code>kit.safeCall(fn, ...)</code></td>
+<td>Calls a user callback in its own thread; errors are printed, never thrown</td>
+</tr>
+<tr>
+<td><code>kit.isPress(input)</code> / <code>kit.isMove(input)</code></td>
+<td>Mouse-or-touch checks</td>
+</tr>
+<tr>
+<td><code>kit.keyName(keycode)</code></td>
+<td>Short display name for a key</td>
+</tr>
+<tr>
+<td><code>kit.keybind(section, row, el, cfg, control, trigger)</code></td>
+<td>Gives your element the same key binds as toggles and buttons: a Bind chip placed before <code>control</code>, <code>cfg.Keybind</code> / <code>KeyMode</code> / <code>Bindable</code> / <code>KeyChanged</code>, <code>el:SetKey</code> / <code>el:GetKey</code>. <code>trigger(down, isHold)</code> runs when the key is pressed (and released, in Hold mode)</td>
+</tr>
+</tbody></table>
+<h3 id="window-helpers-for-addons">Window helpers for addons</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>window:Bind(inst, { Prop = &quot;Token&quot; })</code></td>
+<td>Keeps properties in sync with theme tokens</td>
+</tr>
+<tr>
+<td><code>window:Paint(function(t) end)</code></td>
+<td>Runs now and again on every theme/accent change. <code>t</code> is the fade time</td>
+</tr>
+<tr>
+<td><code>window:Connect(signal, fn)</code></td>
+<td>Connection cleaned up when the window is destroyed</td>
+</tr>
+<tr>
+<td><code>window:Animate(key, function(dt) return done end)</code></td>
+<td>Per-frame step; return <code>true</code> to stop. Same key replaces the old one</td>
+</tr>
+<tr>
+<td><code>window:SetToggleKey(key)</code> / <code>window.ToggleKey</code></td>
+<td>The show/hide key</td>
+</tr>
+<tr>
+<td><code>window.Sound:Play(kind, pitch)</code></td>
+<td>Play a UI sound: <code>Click</code>, <code>ToggleOn</code>, <code>ToggleOff</code>, <code>Tab</code>, <code>Tick</code>, <code>Notify</code>, <code>Error</code></td>
+</tr>
+<tr>
+<td><code>window.IsPremium</code>, <code>window.Tier</code></td>
+<td>Current tier, if you want to gate something yourself</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="icons">Icons</h2>
+<p>Icons are drawn on a 24×24 grid from these primitives:</p>
+<table>
+<thead>
+<tr>
+<th>Primitive</th>
+<th>Arguments</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>{ &quot;line&quot;, x1, y1, x2, y2 }</code></td>
+<td>A stroke between two points</td>
+</tr>
+<tr>
+<td><code>{ &quot;ring&quot;, cx, cy, r }</code></td>
+<td>Circle outline</td>
+</tr>
+<tr>
+<td><code>{ &quot;dot&quot;, cx, cy, r }</code></td>
+<td>Filled circle</td>
+</tr>
+<tr>
+<td><code>{ &quot;rect&quot;, x, y, w, h, radius }</code></td>
+<td>Rectangle outline</td>
+</tr>
+<tr>
+<td><code>{ &quot;poly&quot;, { x1, y1, x2, y2, ... } }</code></td>
+<td>Connected strokes through the points (note the inner table)</td>
+</tr>
+<tr>
+<td><code>{ &quot;arc&quot;, cx, cy, r, x1, y1, x2, y2 }</code></td>
+<td>The part of a ring inside the box <code>x1,y1</code>–<code>x2,y2</code></td>
+</tr>
+</tbody></table>
+<pre><code class="hljs language-lua">Bramble:Icon(<span class="hljs-string">&quot;diamond&quot;</span>, {
+	{ <span class="hljs-string">&quot;poly&quot;</span>, { <span class="hljs-number">12</span>, <span class="hljs-number">3</span>, <span class="hljs-number">21</span>, <span class="hljs-number">12</span>, <span class="hljs-number">12</span>, <span class="hljs-number">21</span>, <span class="hljs-number">3</span>, <span class="hljs-number">12</span>, <span class="hljs-number">12</span>, <span class="hljs-number">3</span> } },
+})
+
+Window:Tab({ Title = <span class="hljs-string">&quot;Shop&quot;</span>, Icon = <span class="hljs-string">&quot;diamond&quot;</span> })
+</code></pre><p>Look at the <code>Glyphs</code> table near the top of <code>src/Bramble.luau</code> for more examples. An image id
+works anywhere an icon name does, if you&#39;d rather use artwork.</p>
+<hr>
+<h2 id="themes">Themes</h2>
+<pre><code class="hljs language-lua">Bramble:Theme(<span class="hljs-string">&quot;Forest&quot;</span>, {
+	Inherit = <span class="hljs-string">&quot;Dark&quot;</span>,
+	Base = Color3.fromRGB(<span class="hljs-number">16</span>, <span class="hljs-number">20</span>, <span class="hljs-number">17</span>),
+	Content = Color3.fromRGB(<span class="hljs-number">22</span>, <span class="hljs-number">27</span>, <span class="hljs-number">23</span>),
+	Surface = Color3.fromRGB(<span class="hljs-number">29</span>, <span class="hljs-number">35</span>, <span class="hljs-number">30</span>),
+})
+Bramble:SetTheme(<span class="hljs-string">&quot;Forest&quot;</span>)
+</code></pre><p>Tokens you leave out are copied from <code>Inherit</code>. See <a href="/Bramble/docs/#theming">DOCS.md</a> for the token list.</p>
+<hr>
+<h2 id="checklist-for-a-good-addon">Checklist for a good addon</h2>
+<ul>
+<li>Read every colour through <code>kit.color</code>, <code>window:Bind</code> or <code>window:Paint</code>, never a fixed Color3,
+so it works in Light theme and with any accent.</li>
+<li>Use <code>window:Connect</code> for anything that fires repeatedly, so nothing leaks after <code>Destroy</code>.</li>
+<li>Call user callbacks with <code>kit.safeCall</code>.</li>
+<li>Accept <code>options</code> for anything a user might want to rename (tab title, icon, Premium).</li>
+<li>Return something useful from <code>Init</code> (the tab, or a small API) so scripts can reach it.</li>
+</ul>
+12:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","main",null,{"className":"mx-auto flex max-w-6xl gap-12 px-5 pt-10 pb-24","children":[["$","aside",null,{"className":"sticky top-24 hidden max-h-[calc(100dvh-7rem)] w-60 shrink-0 self-start overflow-y-auto pr-2 lg:block","children":["$","$L13",null,{"pages":[{"slug":"","file":"DOCS.md","title":"Documentation","short":"Getting started"},{"slug":"addons","file":"ADDONS.md","title":"Addons","short":"Writing addons"},{"slug":"pro","file":"PRO.md","title":"Bramble Pro","short":"Bramble Pro"}],"current":"addons","headings":[{"id":"the-shape-of-an-addon","text":"The shape of an addon"},{"id":"adding-a-tab","text":"Adding a tab"},{"id":"adding-a-new-element-type","text":"Adding a new element type"},{"id":"icons","text":"Icons"},{"id":"themes","text":"Themes"},{"id":"checklist-for-a-good-addon","text":"Checklist for a good addon"}]}]}],["$","div",null,{"className":"min-w-0 flex-1","children":[["$","div",null,{"className":"mb-8 flex gap-2 overflow-x-auto lg:hidden","children":[["$","$La","",{"href":"/docs/","className":"shrink-0 rounded-lg border px-3 py-1.5 text-sm border-line text-fg-2","children":"Getting started"}],["$","$La","addons",{"href":"/docs/addons/","className":"shrink-0 rounded-lg border px-3 py-1.5 text-sm border-fg-3 bg-ink-3 text-fg","children":"Writing addons"}],["$","$La","pro",{"href":"/docs/pro/","className":"shrink-0 rounded-lg border px-3 py-1.5 text-sm border-line text-fg-2","children":"Bramble Pro"}]]}],["$","$L14",null,{"y":10,"children":["$","article",null,{"className":"prose max-w-3xl","dangerouslySetInnerHTML":{"__html":"$15"}}]}],"$L16","$L17"]}]]}],["$L18"],"$L19"]}],"p":"$@1a","v":null,"s":"$c"}}]]
+10:[["children",{"s":{"n":"slug","t":"d","k":"addons","s":[]},"h":131168,"d":{"r":["$","$1","c",{"children":[null,["$","$L7",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}]}]]}],"p":"$@11","v":"$f","s":"$c"},"c":"$Q12"}]]
+d:[["children",{"s":"docs","h":262240,"d":{"r":["$","$1","c",{"children":[null,["$","$L7",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}]}]]}],"p":"$@e","v":"$f","s":"$c"},"c":"$Q10"}]]
+0:{"t":{"t":{"s":"","h":262224,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/Bramble/_next/static/chunks/3pn89t1weulyd.css","precedence":"next"}],["$","script","script-0",{"src":"/Bramble/_next/static/chunks/44j_gg4450gfd.js","async":true}],["$","script","script-1",{"src":"/Bramble/_next/static/chunks/2u-4c7fman6-7.js","async":true}],["$","script","script-2",{"src":"/Bramble/_next/static/chunks/1r61dxmnd301l.js","async":true}],["$","script","script-3",{"src":"/Bramble/_next/static/chunks/02q5p1isql6gb.js","async":true}]],["$","html",null,{"lang":"en","className":"Ur3q_a_variable iaM1Ya_variable","children":["$","body",null,{"children":[["$","$L6",null,{}],["$","$L7",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}],"notFound":[["$","main",null,{"className":"mx-auto flex min-h-[60dvh] max-w-xl flex-col items-center justify-center px-5 text-center","children":[["$","div",null,{"className":"font-mono text-sm text-berry-2","children":"404"}],["$","h1",null,{"className":"mt-3 text-3xl font-semibold tracking-tight","children":"This page fell off the bush."}],["$","$La",null,{"href":"/","className":"mt-8 rounded-lg border border-line-2 px-4 py-2 text-sm hover:bg-ink-3","children":"Back home"}]]}],[]]}],["$","footer",null,{"className":"border-t border-line","children":["$","div",null,{"className":"mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 text-sm text-fg-3 sm:flex-row sm:items-center","children":[["$","div",null,{"className":"flex items-center gap-2.5","children":[["$","img",null,{"src":"/Bramble/logo.svg","width":18,"height":18,"alt":"","className":""}],["$","span",null,{"children":["© ",2026," Bramble UI. Not affiliated with Roblox."]}]]}],["$","div",null,{"className":"flex flex-wrap gap-5 sm:ml-auto","children":[["$","$La",null,{"href":"/docs/","className":"hover:text-fg","children":"Docs"}],["$","$La",null,{"href":"/docs/addons/","className":"hover:text-fg","children":"Addons"}],["$","$La",null,{"href":"/docs/pro/","className":"hover:text-fg","children":"Pro"}],["$","a",null,{"href":"https://github.com/Pallockpro/Bramble","target":"_blank","rel":"noreferrer","className":"hover:text-fg","children":"GitHub"}],""]}]]}]}]]}]}]]}],"p":"$@b","v":null,"s":"$c"},"c":"$Qd"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1c",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#0e0d0d"}]]}],["$","$L1e",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$1f",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Addons · Bramble UI"}],["$","meta","1",{"name":"description","content":"A client-side interface library for Roblox in one Luau file. Tabs, sliders, key binds, a key system, themes and addons."}],["$","link","2",{"rel":"icon","href":"/Bramble/logo.svg"}],["$","$L20","3",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@21","v":null,"s":"$c"}},"u":"$@22","b":"_CauiLUwocG5AKydLPT24"}
+23:I[97367,["$2","$3","$4","$5"],"OutletBoundary"]
+16:["$","div",null,{"className":"mt-16 grid max-w-3xl gap-3 sm:grid-cols-2","children":[["$","$La",null,{"href":"/docs/","className":"rounded-xl border border-line p-4 transition-colors hover:border-line-2 hover:bg-ink-2","children":[["$","div",null,{"className":"text-xs text-fg-3","children":"Previous"}],["$","div",null,{"className":"mt-1 font-medium","children":"Getting started"}]]}],["$","$La",null,{"href":"/docs/pro/","className":"rounded-xl border border-line p-4 text-right transition-colors hover:border-line-2 hover:bg-ink-2","children":[["$","div",null,{"className":"text-xs text-fg-3","children":"Next"}],["$","div",null,{"className":"mt-1 font-medium","children":"Bramble Pro"}]]}]]}]
+17:["$","p",null,{"className":"mt-10 max-w-3xl text-sm text-fg-3","children":["Something unclear?"," ",["$","a",null,{"className":"underline decoration-line-2 underline-offset-4 hover:text-fg","href":"https://github.com/Pallockpro/Bramble/blob/main/docs/ADDONS.md","target":"_blank","rel":"noreferrer","children":"Edit this page on GitHub"}],"."]}]
+18:["$","script","script-0",{"src":"/Bramble/_next/static/chunks/36rpoevw21h5_.js","async":true}]
+19:["$","$L23",null,{"children":["$","$1f",null,{"name":"Next.MetadataOutlet","children":"$@24"}]}]
+c:300
+24:null
+22:true
+c:C
+11:"$undefined"
+e:"$undefined"
+b:"$undefined"
+21:"$undefined"
+1a:"$undefined"
