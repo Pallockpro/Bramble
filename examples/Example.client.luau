@@ -104,6 +104,7 @@ Movement:Toggle({
 	Desc = "Run whenever you move, no key held.",
 	Icon = "arrow-right",
 	Default = false,
+	Keybind = "X", -- press X to flip it, even with the menu closed. Players can rebind it from the chip.
 	Callback = function(on)
 		print("Auto sprint:", on)
 	end,

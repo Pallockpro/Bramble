@@ -1120,7 +1120,7 @@ function Bramble:CreateWindow(config)
 		if processed or self.Destroyed then
 			return
 		end
-		if input.KeyCode == self.ToggleKey and self.ToggleKey ~= Enum.KeyCode.Unknown and not self._welcoming and not self._gated then
+		if input.KeyCode == self.ToggleKey and self.ToggleKey ~= Enum.KeyCode.Unknown and not self._welcoming and not self._gated and not self._listening then
 			self:Toggle()
 		end
 	end)
@@ -2276,7 +2276,9 @@ function Section:_row(cfg, opts)
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
-		ZIndex = 2,
+		-- Above the row's click area (5) so key-bind chips get their own clicks; the
+		-- rest is non-interactive, so clicks still fall through to the row. Below locks (8).
+		ZIndex = 6,
 		Parent = row,
 	}, { list(Enum.FillDirection.Vertical, 0) })
 
@@ -2456,6 +2458,7 @@ function Elements:Button(cfg)
 		w.Sound:Play("Click")
 		safeCall(cfg.Callback)
 	end
+	local control
 
 	if inline then
 		local style = cfg.Style or "Secondary"
@@ -2516,6 +2519,7 @@ function Elements:Button(cfg)
 		end)
 		btn.Activated:Connect(fire)
 		el.Button = btn
+		control = btn
 		function el:SetButtonText(text)
 			btn.Text = text
 		end
@@ -2523,6 +2527,7 @@ function Elements:Button(cfg)
 		local chev = glyph(cfg.TrailingIcon or "chevron-right", 16, C("Muted"))
 		chev.Frame.LayoutOrder = 3
 		chev.Frame.Parent = r.Main
+		control = chev.Frame
 		w:_paint(function(t)
 			chev:SetColor(C("Muted"), t)
 		end)
@@ -2531,11 +2536,166 @@ function Elements:Button(cfg)
 		end
 		r.Hit.Activated:Connect(fire)
 	end
+	attachKeybind(s, r, el, cfg, control, function()
+		fire()
+	end)
 
 	function el:Fire()
 		fire()
 	end
 	return el
+end
+
+-- Key binds for toggles and buttons.
+-- cfg.Keybind sets a key up front; the "Bind" chip (shown on row hover) lets the player pick
+-- one: click it, press a key. Escape cancels, Backspace clears. cfg.KeyMode = "Hold" makes a
+-- toggle stay on only while the key is held.
+local function attachKeybind(s, r, el, cfg, control, trigger)
+	local w = s.Window
+	local key = toKeyCode(cfg.Keybind)
+	local hold = cfg.KeyMode == "Hold"
+	local listening, hovered, held = false, false, false
+	el.Key = key
+
+	local chip, cs
+	local function label_()
+		return key and keyName(key) or "Bind"
+	end
+	local function paint(t)
+		if not chip then
+			return
+		end
+		t = t or 0.16
+		local shown = key ~= nil or hovered or listening
+		tween(chip, {
+			BackgroundTransparency = shown and 0 or 1,
+			TextTransparency = shown and 0 or 1,
+			BackgroundColor3 = listening and C("Base") or C("Control"),
+			TextColor3 = listening and C("Accent") or (key and C("SubText") or C("Muted")),
+		}, t)
+		tween(cs, {
+			Transparency = shown and 0 or 1,
+			Color = listening and C("Accent") or C("Stroke"),
+		}, t)
+	end
+	local function stopListening()
+		listening = false
+		-- Cleared a frame later so the key that was just bound doesn't also trigger things.
+		task.defer(function()
+			if w._listening == chip then
+				w._listening = nil
+			end
+		end)
+	end
+
+	if cfg.Bindable ~= false and w.Config.KeybindChips ~= false then
+		control.LayoutOrder = 4
+		chip = create("TextButton", {
+			Name = "Bind",
+			Text = label_(),
+			AutoButtonColor = false,
+			FontFace = Fonts.Mono,
+			TextSize = 12,
+			Size = UDim2.fromOffset(0, 24),
+			AutomaticSize = Enum.AutomaticSize.X,
+			BorderSizePixel = 0,
+			ZIndex = 3,
+			LayoutOrder = 3,
+			Parent = r.Main,
+		}, { corner(5), pad(8, 8, 0, 0), create("UISizeConstraint", { MinSize = Vector2.new(40, 24) }) })
+		cs = stroke(C("Stroke"), 1, 0, "Inner")
+		cs.Parent = chip
+		w:_paint(paint)
+		r.Row.MouseEnter:Connect(function()
+			hovered = true
+			paint()
+		end)
+		r.Row.MouseLeave:Connect(function()
+			hovered = false
+			paint()
+		end)
+		chip.Activated:Connect(function()
+			if r.Lock and r.Lock.Visible then
+				return
+			end
+			if listening then
+				stopListening()
+				chip.Text = label_()
+			else
+				if w._listening and w._listening ~= chip then
+					return
+				end
+				listening = true
+				w._listening = chip
+				chip.Text = "Press a key"
+			end
+			w.Sound:Play("Click")
+			paint()
+		end)
+	end
+
+	function el:SetKey(k, silent)
+		key = toKeyCode(k)
+		el.Key = key
+		if chip then
+			chip.Text = label_()
+		end
+		paint()
+		if not silent then
+			safeCall(cfg.KeyChanged, key)
+		end
+	end
+	function el:GetKey()
+		return key
+	end
+
+	w:_conn(UserInputService.InputBegan, function(input, processed)
+		if listening then
+			if input.UserInputType ~= Enum.UserInputType.Keyboard then
+				return
+			end
+			local kc = input.KeyCode
+			if kc == w.ToggleKey then
+				-- Taken by the menu itself.
+				w.Sound:Play("Error")
+				chip.Text = "In use"
+				return
+			end
+			stopListening()
+			if kc == Enum.KeyCode.Escape then
+				chip.Text = label_()
+				paint()
+			elseif kc == Enum.KeyCode.Backspace or kc == Enum.KeyCode.Delete then
+				el:SetKey(nil)
+			else
+				el:SetKey(kc)
+			end
+			w.Sound:Play("ToggleOn")
+			return
+		end
+		if processed or not key or input.KeyCode ~= key then
+			return
+		end
+		if w._gated or w._listening or w.Destroyed or (r.Lock and r.Lock.Visible) then
+			return
+		end
+		held = true
+		trigger(true, hold)
+		if chip and w.Visible then
+			-- Brief accent flash on the chip so you can see which bind fired.
+			chip.BackgroundColor3 = C("Accent")
+			chip.TextColor3 = C("OnAccent")
+			paint(0.4)
+		end
+	end)
+	if hold then
+		w:_conn(UserInputService.InputEnded, function(input)
+			if held and key and input.KeyCode == key then
+				held = false
+				trigger(false, true)
+			end
+		end)
+	end
 end
 
 function Elements:Toggle(cfg)
@@ -2621,6 +2781,24 @@ function Elements:Toggle(cfg)
 	r.Hit.Activated:Connect(function()
 		w.Sound:Play(value and "ToggleOff" or "ToggleOn")
 		el:Set(not value)
+	end)
+
+	attachKeybind(s, r, el, cfg, track, function(down, hold)
+		local v
+		if hold then
+			v = down
+		else
+			v = not value
+		end
+		if v == value then
+			return
+		end
+		w.Sound:Play(v and "ToggleOn" or "ToggleOff")
+		el:Set(v)
+		-- With the menu hidden, a small toast confirms what the key did.
+		if not hold and not w.Visible and w.Config.KeybindToasts ~= false then
+			Bramble:Notify({ Title = cfg.Title or "Toggle", Content = v and "On" or "Off", Duration = 1.6 })
+		end
 	end)
 
 	if value and cfg.FireOnStart then
@@ -3297,7 +3475,11 @@ function Elements:Keybind(cfg)
 		paint()
 	end)
 	chip.Activated:Connect(function()
+		if w._listening and w._listening ~= chip then
+			return
+		end
 		listening = true
+		w._listening = chip
 		chip.Text = "Press a key"
 		w.Sound:Play("Click")
 		paint()
@@ -3319,6 +3501,11 @@ function Elements:Keybind(cfg)
 		if listening then
 			if input.UserInputType == Enum.UserInputType.Keyboard then
 				listening = false
+				task.defer(function()
+					if w._listening == chip then
+						w._listening = nil
+					end
+				end)
 				if input.KeyCode == Enum.KeyCode.Escape then
 					chip.Text = keyName(key)
 				elseif input.KeyCode == Enum.KeyCode.Backspace or input.KeyCode == Enum.KeyCode.Delete then
@@ -3331,7 +3518,7 @@ function Elements:Keybind(cfg)
 			end
 			return
 		end
-		if processed or not key or input.KeyCode ~= key then
+		if processed or not key or input.KeyCode ~= key or w._listening or w._gated then
 			return
 		end
 		if cfg.Mode == "Hold" then
