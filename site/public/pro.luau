@@ -102,7 +102,7 @@ local function fetch(url)
 end
 
 local function decrypt(text, key)
-	local lines = string.split(text, "\n")
+	local lines = string.split((string.gsub(text, "\r", "")), "\n")
 	if lines[1] ~= "BRAMBLEPRO1" then
 		error("Bramble Pro: couldn't read the download, try again in a minute.", 0)
 	end

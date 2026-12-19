@@ -1,0 +1,2 @@
+# Encrypted Pro bundles: never convert line endings.
+site/public/pro/* -text
