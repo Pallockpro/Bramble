@@ -207,6 +207,28 @@ Chat:Input({
 })
 
 --------------------------------------------------------------------------------
+-- Built the first time it's opened. While Load runs (here it waits as if fetching
+-- data), shimmering placeholder rows show instead, then wipe to the real content.
+Window:Tab({
+	Title = "Server",
+	Icon = "monitor",
+	Load = function(tab)
+		task.wait(1.2)
+		local info = tab:Section("This server")
+		info:Paragraph({
+			Title = "Players",
+			Desc = string.format("%d of %d", #Players:GetPlayers(), Players.MaxPlayers),
+			Icon = "users",
+		})
+		info:Paragraph({ Title = "Place version", Desc = tostring(game.PlaceVersion), Icon = "box" })
+		info:Paragraph({
+			Title = "Up for",
+			Desc = string.format("%d minutes", math.floor(workspace.DistributedGameTime / 60)),
+			Icon = "clock",
+		})
+	end,
+})
+
 Window:Section("Menu")
 
 local Settings = Window:Tab({ Title = "Settings", Icon = "settings" })

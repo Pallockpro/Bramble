@@ -2016,6 +2016,7 @@ function Window:Tab(cfg)
 		Icon = cfg.Icon,
 		_order = 0,
 		_sections = 0,
+		_loadFn = type(cfg.Load) == "function" and cfg.Load or nil,
 	}, Tab)
 	self._navOrder += 1
 
@@ -2123,18 +2124,193 @@ function Window:Tab(cfg)
 	return tab
 end
 
+--------------------------------------------------------------------------------
+-- Skeleton loading
+-- A tab with Load = function(tab) ... end builds its content the first time it opens.
+-- If Load yields (an HTTP request, waiting for data), placeholder rows shimmer until it
+-- returns, then wipe to the real content. tab:SetLoading(true/false) does it by hand.
+--------------------------------------------------------------------------------
+
+function Window:_buildSkeleton()
+	local sk = create("Frame", {
+		Name = "Skeleton",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Visible = false,
+		Parent = self.Pages,
+	}, { pad(28, 20, 2, 28), list(Enum.FillDirection.Vertical, 6) })
+	local grads = {}
+	local function bar(parent, size, radius)
+		local f = create("Frame", {
+			Size = size,
+			BackgroundColor3 = Color3.new(1, 1, 1),
+			BorderSizePixel = 0,
+			Parent = parent,
+		}, { corner(radius or 4) })
+		table.insert(grads, create("UIGradient", { Parent = f }))
+		return f
+	end
+
+	local order = 0
+	for si, rows in { 3, 2 } do
+		order += 1
+		local head = create("Frame", {
+			Size = UDim2.new(1, 0, 0, si == 1 and 24 or 44),
+			BackgroundTransparency = 1,
+			LayoutOrder = order,
+			Parent = sk,
+		})
+		local hb = bar(head, UDim2.fromOffset(si == 1 and 112 or 84, 11))
+		hb.AnchorPoint = Vector2.new(0, 1)
+		hb.Position = UDim2.new(0, 2, 1, -9)
+
+		order += 1
+		local card = create("Frame", {
+			Size = UDim2.new(1, 0, 0, rows * 60),
+			BorderSizePixel = 0,
+			LayoutOrder = order,
+			Parent = sk,
+		}, { corner(7) })
+		self:_theme(card, { BackgroundColor3 = "Surface" })
+		local cs = stroke(C("Stroke"), 1, 0, "Inner")
+		cs.Parent = card
+		self:_theme(cs, { Color = "Stroke" })
+		for ri = 1, rows do
+			local y = (ri - 1) * 60
+			if ri > 1 then
+				local div = create("Frame", {
+					Position = UDim2.fromOffset(16, y),
+					Size = UDim2.new(1, -32, 0, 1),
+					BorderSizePixel = 0,
+					Parent = card,
+				})
+				self:_theme(div, { BackgroundColor3 = "Stroke" })
+			end
+			bar(card, UDim2.fromOffset(18, 18), 9).Position = UDim2.fromOffset(16, y + 21)
+			bar(card, UDim2.new(0.34 - ri * 0.04, 0, 0, 10)).Position = UDim2.fromOffset(48, y + 18)
+			bar(card, UDim2.new(0.52 - ri * 0.05, 0, 0, 8)).Position = UDim2.fromOffset(48, y + 35)
+			local ctl = bar(card, UDim2.fromOffset(42, 22), 11)
+			ctl.AnchorPoint = Vector2.new(1, 0)
+			ctl.Position = UDim2.new(1, -16, 0, y + 19)
+		end
+	end
+
+	-- Colour comes from the gradient (bars are white), so it follows theme changes.
+	self:_paint(function()
+		local base = C("Control")
+		local hi = base:Lerp(C("Text"), 0.07)
+		local seq = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, base),
+			ColorSequenceKeypoint.new(0.38, base),
+			ColorSequenceKeypoint.new(0.5, hi),
+			ColorSequenceKeypoint.new(0.62, base),
+			ColorSequenceKeypoint.new(1, base),
+		})
+		for _, g in grads do
+			g.Color = seq
+			g.Offset = Vector2.new(-0.8, 0)
+		end
+	end)
+	return sk, grads
+end
+
+-- One soft highlight sweeps across the bars, then a short pause. Static with Reduce Motion.
+function Window:_skeletonAnim()
+	if self._skelRunning or Motion.Reduced then
+		return
+	end
+	local function anyVisible()
+		for _, t in self.Tabs do
+			if t.Skeleton and t.Skeleton.Visible then
+				return true
+			end
+		end
+		return false
+	end
+	if not anyVisible() then
+		return
+	end
+	self._skelRunning = true
+	local phase = 0
+	self:_animate("skeleton", function(dt)
+		phase = (phase + dt / 1.5) % 1
+		local off = -0.8 + phase * 2.1
+		local still = false
+		for _, t in self.Tabs do
+			if t.Skeleton and t.Skeleton.Visible then
+				still = true
+				for _, g in t.SkeletonGradients do
+					g.Offset = Vector2.new(off, 0)
+				end
+			end
+		end
+		if not still then
+			self._skelRunning = false
+		end
+		return not still
+	end)
+end
+
+function Window:_startLoad(tab)
+	tab._loadStarted = true
+	tab.Loading = true
+	local finished = false
+	task.spawn(function()
+		local ok, err = xpcall(tab._loadFn, debug.traceback, tab)
+		if not ok then
+			warn("[Bramble] tab '" .. tab.Title .. "' failed to load: " .. tostring(err))
+		end
+		finished = true
+		if tab._skeletonShown then
+			tab:SetLoading(false)
+		else
+			tab.Loading = false
+		end
+	end)
+	-- Load returned without yielding: no skeleton needed at all.
+	if not finished then
+		tab._skeletonShown = true
+		if not tab.Skeleton then
+			tab.Skeleton, tab.SkeletonGradients = self:_buildSkeleton()
+		end
+	end
+end
+
+function Tab:SetLoading(on)
+	on = on and true or false
+	local w = self.Window
+	if on and not self.Skeleton then
+		self.Skeleton, self.SkeletonGradients = w:_buildSkeleton()
+	end
+	if self.Loading == on then
+		return
+	end
+	self.Loading = on
+	if w.Active == self and w.Visible and not on then
+		-- Wipe from the placeholders to the real content.
+		w:_transition(1, false)
+	else
+		w:_showActive()
+	end
+end
+
 function Window:_showActive()
 	for _, t in self.Tabs do
 		local active = t == self.Active
 		local locked = t.Premium and not self.IsPremium
-		t.Page.Visible = active and not locked
+		local loading = t.Loading and t.Skeleton ~= nil and not locked
+		t.Page.Visible = active and not locked and not loading
 		if t.LockPanel then
 			t.LockPanel.Visible = active and locked
+		end
+		if t.Skeleton then
+			t.Skeleton.Visible = active and loading
 		end
 	end
 	if self.Active then
 		self.HeaderLabel.Text = self.Active.Title
 	end
+	self:_skeletonAnim()
 end
 
 function Window:SelectTab(tab, instant)
@@ -2153,6 +2329,9 @@ function Window:SelectTab(tab, instant)
 	end
 	local prev = self.Active
 	self.Active = tab
+	if tab._loadFn and not tab._loadStarted then
+		self:_startLoad(tab)
+	end
 	for _, t in self.Tabs do
 		t._paintNav(instant and 0 or nil)
 	end
@@ -2203,7 +2382,9 @@ function Window:_transition(dir, headerToo)
 		end
 		self:_showActive()
 		local active = self.Active
-		local page = (active.LockPanel and active.LockPanel.Visible) and active.LockPanel or active.Page
+		local page = (active.LockPanel and active.LockPanel.Visible and active.LockPanel)
+			or (active.Skeleton and active.Skeleton.Visible and active.Skeleton)
+			or active.Page
 		page.Position = UDim2.fromOffset(0, 18 * dir)
 		tween(page, { Position = UDim2.fromOffset(0, 0) }, 0.44)
 		onDone(tween(grad, { Offset = Vector2.new(0, dir > 0 and 0.62 or -0.62) }, 0.4, Enum.EasingStyle.Quart), function()
