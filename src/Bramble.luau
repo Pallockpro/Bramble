@@ -735,11 +735,15 @@ local function glyph(name, size, color)
 
 		local function line(x1, y1, x2, y2)
 			local dx, dy = (x2 - x1) * k, (y2 - y1) * k
+			local len = math.sqrt(dx * dx + dy * dy) + th
+			-- Thin frames rotated by exactly 90 degrees can vanish at small sizes,
+			-- so vertical lines are drawn upright instead of rotated.
+			local vertical = math.abs(dx) < 1e-3
 			local f = create("Frame", {
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.fromOffset((x1 + x2) / 2 * k, (y1 + y2) / 2 * k),
-				Size = UDim2.fromOffset(math.sqrt(dx * dx + dy * dy) + th, th),
-				Rotation = math.deg(math.atan2(dy, dx)),
+				Size = vertical and UDim2.fromOffset(th, len) or UDim2.fromOffset(len, th),
+				Rotation = vertical and 0 or math.deg(math.atan2(dy, dx)),
 				BackgroundColor3 = color,
 				BorderSizePixel = 0,
 				Parent = holder,
@@ -3714,6 +3718,25 @@ function Window:_lockRow(r)
 		Parent = r.Row,
 	}, { corner(6) })
 	self:_theme(cover, { BackgroundColor3 = "Surface" })
+	-- Solid fade on the right so the locked control doesn't show through the chip.
+	local shade = create("Frame", {
+		Name = "Shade",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.fromScale(1, 0),
+		Size = UDim2.new(0.55, 0, 1, 0),
+		BorderSizePixel = 0,
+		Parent = cover,
+	}, {
+		corner(6),
+		create("UIGradient", {
+			Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 1),
+				NumberSequenceKeypoint.new(0.45, 0),
+				NumberSequenceKeypoint.new(1, 0),
+			}),
+		}),
+	})
+	self:_theme(shade, { BackgroundColor3 = "Surface" })
 	local chip = create("Frame", {
 		Name = "Chip",
 		AnchorPoint = Vector2.new(1, 0.5),

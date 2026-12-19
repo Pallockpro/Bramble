@@ -1,0 +1,446 @@
+# Bramble UI — Documentation
+
+Bramble is a single-file Luau UI library for Roblox. Everything runs on the client: one
+ModuleScript (or one `loadstring`), no image assets, no server code. Icons are drawn from
+frames, the font is Builder Sans, and the sounds use the built-in Roblox UI click.
+
+- [Loading Bramble](#loading-bramble)
+- [How it fits together](#how-it-fits-together)
+- [Window](#window)
+- [Tabs and sections](#tabs-and-sections)
+- [Elements](#elements)
+- [Key system and Premium](#key-system-and-premium)
+- [Notifications and dialogs](#notifications-and-dialogs)
+- [Theming](#theming)
+- [Flags](#flags)
+- [Icons](#icons)
+- [Sounds](#sounds)
+- [Motion and accessibility](#motion-and-accessibility)
+
+Writing your own tabs or elements? See [ADDONS.md](ADDONS.md).
+
+---
+
+## Loading Bramble
+
+**As a ModuleScript.** Put `src/Bramble.luau` in `ReplicatedStorage` as a ModuleScript named
+`Bramble`, then from a LocalScript:
+
+```lua
+local Bramble = require(game.ReplicatedStorage.Bramble)
+```
+
+**With loadstring.** The file is self-contained (no `script` or `require` references), so it
+can be fetched and run directly wherever `loadstring` and an HTTP getter are available:
+
+```lua
+local Bramble = loadstring(game:HttpGet(
+	"https://raw.githubusercontent.com/Pallockpro/Bramble/main/src/Bramble.luau"
+))()
+```
+
+Pin a commit SHA instead of `main` in the URL if you want a version that never changes under you.
+
+Addons load the same way. Each addon file returns a table, so you can pass the result straight
+to `Window:Use`:
+
+```lua
+local Stats = loadstring(game:HttpGet(
+	"https://raw.githubusercontent.com/Pallockpro/Bramble/main/addons/Stats.luau"
+))()
+Window:Use(Stats)
+```
+
+---
+
+## How it fits together
+
+```
+Bramble                      -- the library
+└─ Window                    -- Bramble:CreateWindow{...}
+   ├─ Window:Section("Game") -- optional header in the sidebar
+   └─ Tab                    -- Window:Tab{ Title, Icon }
+      └─ Section             -- Tab:Section("Movement")
+         └─ Elements         -- Section:Toggle{...}, Section:Slider{...}, ...
+```
+
+Elements can also be added straight to a Tab (`Tab:Toggle{...}`); they go into an untitled
+section. Every element call returns an element object with `:Set`, `:Get`, `:SetTitle`,
+`:SetDesc`, `:SetVisible` and `:Destroy`.
+
+A minimal window:
+
+```lua
+local Window = Bramble:CreateWindow({ Title = "My game" })
+
+local Main = Window:Tab({ Title = "Main", Icon = "home" })
+local General = Main:Section("General")
+
+General:Toggle({
+	Title = "Music",
+	Default = true,
+	Callback = function(on)
+		print("music", on)
+	end,
+})
+```
+
+---
+
+## Window
+
+```lua
+local Window = Bramble:CreateWindow(config)
+```
+
+| Key | Type | Default | What it does |
+|---|---|---|---|
+| `Title` | string | `"Bramble"` | Title bar text |
+| `Subtitle` | string | — | Small muted text after the title (a version, say) |
+| `Icon` | string / number | `"bramble"` | Title bar icon: a glyph name, or an image id |
+| `Size` | Vector2 / UDim2 | `720×480` | Starting size |
+| `MinSize` | Vector2 | `560×380` | Smallest size the resize grip allows |
+| `SidebarWidth` | number | `214` | Sidebar width in pixels |
+| `ToggleKey` | KeyCode / string | `RightShift` | Shows/hides the window. `Enum.KeyCode.Unknown` turns it off |
+| `Theme` | string | `"Dark"` | `"Dark"`, `"Light"`, or a theme you registered |
+| `Accent` | string / Color3 | `"Bramble"` | Accent name (`Bramble`, `Apricot`, `Moss`, `Tide`, `Bone`) or any Color3 |
+| `Resizable` | bool | `true` | Shows the resize grip in the bottom-right corner |
+| `Scale` | number | auto | Fixed UI scale. Leave it out to scale with the screen |
+| `Profile` | false / table | your avatar | `false` hides it. A table can override `UserId`, `DisplayName`, `Name` |
+| `Welcome` | true / table | — | Shows the falling-berry welcome screen first. See below |
+| `KeySystem` | table | — | Key screen and Free/Premium tiers. See [Key system](#key-system-and-premium) |
+| `Tier` | string | — | Starting tier without a key screen, e.g. `"Free"` |
+| `ConfirmClose` | bool | `true` | Ask before closing |
+| `RestoreButton` | bool | `true` | Shows a small pill to bring a hidden window back (handy on touch screens) |
+| `Sounds` | bool | `true` | UI sounds on or off |
+| `SoundVolume` | number | `1` | 0–1 |
+| `SoundIds` | table | — | Swap the sound for any kind, e.g. `{ Click = "rbxassetid://..." }` |
+| `RespectReducedMotion` | bool | `true` | Follows Roblox's Reduce Motion setting |
+| `Visible` | bool | `true` | Open straight away |
+| `Parent` | Instance | PlayerGui | Where the ScreenGui goes |
+| `DisplayOrder` | number | `50` | ScreenGui DisplayOrder |
+| `OnClose` | function | — | Called after the window is closed |
+| `OnTabChanged` | function(title) | — | Called when the selected tab changes |
+| `OnTierChanged` | function(tier) | — | Called when the tier changes |
+
+**Welcome screen** (`Welcome = { ... }`): `Title`, `Subtitle`, `ButtonText`, `Icon`,
+`Background` (a Color3), `Duration` (seconds before it closes on its own; leave it out to wait
+for the button).
+
+The window can be dragged by its title bar and resized from the grip in the bottom-right
+corner. It stays inside the screen and keeps its place when the screen size changes.
+
+### Window methods
+
+| Method | |
+|---|---|
+| `Window:Tab(config)` | Adds a tab. See below |
+| `Window:Section(title)` | Adds a header to the sidebar; tabs after it sit under it |
+| `Window:SelectTab(tab)` | Switches to a tab |
+| `Window:Show()` / `:Hide()` / `:Toggle()` / `:SetVisible(bool)` | |
+| `Window:SetTitle(text)` | |
+| `Window:SetToggleKey(key)` | |
+| `Window:SetTheme(name)` / `:SetAccent(accent)` | Same as the `Bramble:` versions |
+| `Window:Notify(config)` | Toast. See below |
+| `Window:Dialog(config)` | Modal dialog. See below |
+| `Window:SetTier(tier)` / `:GetTier()` | `"Free"`, `"Premium"`, or your own name |
+| `Window:PromptKey()` | Opens the key screen again |
+| `Window:Use(addon, options)` | Loads an addon. See [ADDONS.md](ADDONS.md) |
+| `Window:Destroy()` | Removes everything and disconnects all events |
+
+`Window.Flags`, `Window.Tabs`, `Window.Active`, `Window.Tier`, `Window.IsPremium` and
+`Window.Key` (the key that was accepted) are readable fields.
+
+---
+
+## Tabs and sections
+
+```lua
+local Combat = Window:Tab({
+	Title = "Combat",
+	Icon = "sword",
+	Premium = false,      -- true locks the whole tab on the Free tier
+	LockedText = nil,     -- text on the locked tab page
+})
+
+local Aim = Combat:Section("Aim")   -- titled group of rows
+Combat:Space(16)                    -- vertical gap
+Combat:Select()                     -- switch to this tab
+```
+
+`Section:SetVisible(bool)` hides a whole section.
+
+---
+
+## Elements
+
+Every element takes these common keys:
+
+| Key | |
+|---|---|
+| `Title` | Row title |
+| `Desc` | Smaller second line |
+| `Icon` | Glyph name or image id on the left |
+| `Flag` | Registers the element in `Window.Flags[Flag]` |
+| `Premium` | `true` locks the row on the Free tier |
+| `Callback` | Called with the new value |
+
+and return an element with `:SetTitle(text)`, `:SetDesc(text)`, `:SetVisible(bool)`,
+`:Destroy()`, plus the methods below.
+
+### Paragraph
+Text only.
+```lua
+Section:Paragraph({ Title = "Heads up", Desc = "Changes save when you leave." })
+```
+
+### Button
+```lua
+Section:Button({
+	Title = "Respawn",
+	Desc = "Puts you back at spawn.",
+	Icon = "pin",
+	ButtonText = "Respawn",  -- optional: shows an inline button instead of a whole clickable row
+	Style = "Primary",       -- "Primary" | "Secondary" | "Danger" (inline button only)
+	Callback = function() end,
+})
+```
+Methods: `:Fire()`, `:SetButtonText(text)`.
+
+### Toggle
+```lua
+local t = Section:Toggle({ Title = "Auto sprint", Default = false, Callback = function(on) end })
+t:Set(true)          -- fires Callback
+t:Set(false, true)   -- silent: no Callback
+t:Get()
+```
+`FireOnStart = true` calls the callback once with the default value.
+
+### Slider
+```lua
+Section:Slider({
+	Title = "Walk speed",
+	Min = 8, Max = 40, Default = 16,
+	Step = 1,            -- or Increment
+	Decimals = 0,
+	Suffix = " studs",
+	Callback = function(v) end,
+})
+```
+The value box is editable: click the number and type. Methods: `:Set`, `:Get`,
+`:SetRange(min, max)`.
+
+### Dropdown
+```lua
+Section:Dropdown({
+	Title = "Crosshair",
+	Values = { "Dot", "Cross", "Circle" },  -- or Options
+	Default = "Dot",
+	Multi = false,         -- true: Default/Value is a list, Callback gets a list
+	AllowNone = false,
+	Placeholder = "Select…",
+	MaxVisible = 6,
+	Callback = function(value) end,
+})
+```
+Methods: `:Set`, `:Get`, `:Refresh(newValues, keepSelection)`, `:Open()`, `:Close()`.
+
+### Input
+```lua
+Section:Input({
+	Title = "Message",
+	Placeholder = "Type here",
+	Numeric = false,       -- only numbers
+	Live = false,          -- true: Callback on every keystroke, not just on Enter/blur
+	ClearOnFocus = false,
+	Callback = function(text) end,
+})
+```
+
+### Keybind
+```lua
+Section:Keybind({
+	Title = "Sprint",
+	Default = Enum.KeyCode.LeftShift,   -- or "LeftShift"
+	Mode = "Hold",                     -- "Press": Callback() on press. "Hold": Callback(true/false)
+	Changed = function(newKey) end,    -- when the user rebinds it
+	Callback = function(held) end,
+})
+```
+Click the key chip, then press a key. Escape cancels; Backspace clears.
+
+---
+
+## Key system and Premium
+
+Add `KeySystem` to the window config to show a key screen before the window opens (after
+the welcome screen, if you have one). The title bar then shows a **Free** or **Premium**
+badge, and anything marked `Premium = true` stays locked until a key gives a Premium tier.
+
+```lua
+local Window = Bramble:CreateWindow({
+	Title = "My hub",
+	KeySystem = {
+		Title = "Enter your key",
+		Note = "Free unlocks the basics. A Premium key unlocks everything.",
+		GetKeyLink = "https://your-site/get-key",  -- shown when "Get key" is pressed, ready to copy
+		AllowFree = true,                         -- shows "Continue free"
+		Key = nil,                                -- a saved key: checked straight away
+
+		-- Return ok, tierOrMessage. Can yield (HTTP requests are fine).
+		Validate = function(key)
+			-- check the key with your key provider here
+			return false, "That key isn't valid."
+		end,
+
+		OnSuccess = function(key, tier) end,
+		OnFail = function(key, message) end,
+		OnGetKey = function(link) end,            -- e.g. copy the link with your own clipboard function
+	},
+})
+```
+
+**What `Validate` returns**
+
+| Return | Result |
+|---|---|
+| `true` | Unlocked as `"Premium"` |
+| `true, "Premium"` / `true, "Lifetime"` | Unlocked with that tier name (anything but `"Free"` counts as premium) |
+| `false, "Key expired"` | Stays on the screen and shows the message in red |
+| an error | Shows "Couldn't check the key right now" and logs the error |
+
+For quick tests you can skip `Validate` and list keys: `Keys = { "TEST-KEY" }`.
+
+**Locking things**
+
+```lua
+Window:Tab({ Title = "Extras", Icon = "star", Premium = true })      -- whole tab
+Section:Toggle({ Title = "Double jump", Premium = true })            -- one row
+Window:Use(Stats, { Premium = true })                               -- an addon that passes it on
+```
+
+A locked tab shows a lock in the sidebar and a "Premium tab" page with an **Enter key** button.
+A locked row is dimmed with a **Premium** badge; clicking it opens the key screen again.
+`Window:SetTier("Premium")` unlocks everything immediately. `Window.IsPremium` tells you the
+current state from your own code.
+
+**Hooking up a key service.** `Validate` is where your provider's check goes, such as a
+Panda Auth key check. Call their API there and return `true, "Premium"` when the key is good.
+Keep in mind that a check that only runs on the client can be edited out by anyone who
+changes the script, so treat it as a gate for the UI, not as protection for anything valuable.
+In a normal Roblox game, a LocalScript can't make HTTP requests; do the check on the server
+through a RemoteFunction and call that from `Validate`.
+
+---
+
+## Notifications and dialogs
+
+```lua
+Bramble:Notify({
+	Title = "Saved",
+	Content = "Your settings were saved.",   -- or Desc
+	Type = "Success",                        -- "Info" | "Success" | "Warning" | "Error"
+	Duration = 4,
+	Icon = "check-circle",                   -- optional override
+})
+```
+Toasts stack in the bottom-right corner. Hovering one pauses its timer.
+
+```lua
+Window:Dialog({
+	Title = "Reset everything?",
+	Content = "This puts every setting back to its default.",
+	Buttons = {
+		{ Title = "Cancel" },
+		{ Title = "Reset", Style = "Danger", Callback = function() end },
+	},
+})
+```
+`Style` is `"Primary"`, `"Secondary"` or `"Danger"`. Any button closes the dialog.
+
+---
+
+## Theming
+
+```lua
+Bramble:SetTheme("Light")                      -- "Dark" | "Light" | your own
+Bramble:SetAccent("Moss")                      -- a named accent
+Bramble:SetAccent(Color3.fromRGB(90, 140, 220))  -- or any colour
+```
+
+Text on accent-coloured buttons switches between dark and light automatically, so any accent
+stays readable. Every open window repaints with a short cross-fade.
+
+Register your own theme by overriding some tokens; the rest are copied from `Inherit`:
+
+```lua
+Bramble:Theme("Midnight", {
+	Inherit = "Dark",
+	Base = Color3.fromRGB(12, 13, 18),
+	Content = Color3.fromRGB(20, 21, 28),
+})
+Bramble:SetTheme("Midnight")
+```
+
+Theme tokens (Color3 unless noted): `Base` (window and sidebar), `Content` (panel), `Surface`
+(rows), `SurfaceHover`, `SurfacePress`, `Control`, `ControlHover`, `NavHover`, `NavActive`,
+`Thumb`, `Stroke`, `StrokeStrong`, `Text`, `SubText`, `Muted`, `Overlay`, `Success`, `Warning`,
+`Danger`, and `ShadowStrength` (a number). The accent adds `Accent`,
+`AccentHover`, `AccentPress` and `OnAccent`.
+
+---
+
+## Flags
+
+Give an element a `Flag` and it shows up in `Window.Flags`:
+
+```lua
+Section:Slider({ Title = "FOV", Min = 50, Max = 120, Default = 70, Flag = "FOV" })
+
+print(Window.Flags.FOV:Get())
+Window.Flags.FOV:Set(90)
+```
+
+That makes saving easy. Collect `:Get()` from every flag and store the result however you like.
+
+---
+
+## Icons
+
+Pass a glyph name anywhere an `Icon` is accepted:
+
+`bramble home user users settings sliders eye eye-off bell star heart shield sword zap search x
+minus plus check chevron-right chevron-left chevron-down chevron-up info alert check-circle
+x-circle palette volume music crosshair target box layers flag lock sun code folder clock cursor
+keyboard monitor gamepad compass map pin trophy chart coin camera message list grid trash
+download upload copy arrow-right external menu more square dot`
+
+Or pass an image: `Icon = "rbxassetid://123456"` or `Icon = 123456`. To add your own glyphs, see
+[ADDONS.md](ADDONS.md#icons).
+
+---
+
+## Sounds
+
+Each interaction plays the built-in Roblox UI click at a different pitch, so nothing needs to
+be uploaded. Kinds: `Click`, `ToggleOn`, `ToggleOff`, `Tab`, `Tick` (slider steps), `Open`,
+`Close`, `Notify`, `Error`.
+
+Swap any of them for your own uploaded audio:
+
+```lua
+Bramble:CreateWindow({ SoundIds = { Click = "rbxassetid://...", Notify = "rbxassetid://..." } })
+```
+
+`assets/sounds/` in this repo has matching `.ogg` files you can upload to Roblox if you want
+the same sounds as uploaded assets.
+
+---
+
+## Motion and accessibility
+
+- Motion uses short Quint/Quad easing with no bounce. Things fade and move once; nothing loops
+  except the welcome screen berries.
+- When the player turns on **Reduce Motion** in Roblox settings, Bramble skips animations and
+  just shows the end state. Set `RespectReducedMotion = false` to ignore it.
+- The window scales down on small screens so it always fits.

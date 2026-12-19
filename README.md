@@ -1,3 +1,144 @@
-# Bramble UI
+<p align="center">
+  <img src="logo/banner.png" alt="Bramble UI" width="640">
+</p>
 
-A WinUI-flavoured interface library for Roblox. Full docs coming in the next commit.
+<p align="center">
+  A client-side interface library for Roblox, in one Luau file.<br>
+  Tabs, sliders, toggles, dropdowns, keybinds, notifications, a key system and addons.
+</p>
+
+<p align="center">
+  <img src="media/welcome.gif" alt="Bramble welcome screen" width="720">
+</p>
+
+## Features
+
+- **One file, no assets.** Icons are drawn from frames, the font is Builder Sans, and sounds use
+  the built-in Roblox UI click. Drop it in as a ModuleScript or load it with `loadstring`.
+- **Window you can move and size.** Drag by the title bar, resize from the corner. It scales
+  down on small screens and remembers where you put it.
+- **Tabs with sidebar sections**, a sliding selection indicator, and your avatar, display name
+  and @username at the bottom of the sidebar.
+- **Elements:** Button, Toggle, Slider (type a value or drag), Dropdown (single or multi),
+  Input, Keybind (press or hold), Paragraph.
+- **Key system** with a **Free / Premium** badge in the title bar. Mark any tab or element
+  `Premium = true` and it stays locked until a key unlocks it.
+- **Addons:** add your own tabs, element types, icons and themes. See [ADDONS.md](docs/ADDONS.md).
+- **Themes:** Dark and Light, five accents or any Color3, and custom themes.
+- **Welcome screen** with falling blackberries.
+- **Notifications** and **dialogs**.
+- **Motion** that respects the player's Reduce Motion setting.
+
+<p align="center">
+  <img src="media/window.jpg" alt="Bramble window" width="720">
+</p>
+
+## Quick start
+
+**Option 1: ModuleScript.** Copy [`src/Bramble.luau`](src/Bramble.luau) into a ModuleScript named
+`Bramble` in `ReplicatedStorage`, then in a LocalScript:
+
+```lua
+local Bramble = require(game.ReplicatedStorage.Bramble)
+```
+
+**Option 2: loadstring.**
+
+```lua
+local Bramble = loadstring(game:HttpGet(
+	"https://raw.githubusercontent.com/Pallockpro/Bramble/main/src/Bramble.luau"
+))()
+```
+
+Then build a window:
+
+```lua
+local Window = Bramble:CreateWindow({
+	Title = "My game",
+	Subtitle = "v1.0",
+	Welcome = true,
+})
+
+local Player = Window:Tab({ Title = "Player", Icon = "user" })
+local Movement = Player:Section("Movement")
+
+Movement:Slider({
+	Title = "Walk speed",
+	Min = 8, Max = 40, Default = 16,
+	Callback = function(v)
+		local hum = game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+		if hum then hum.WalkSpeed = v end
+	end,
+})
+
+Movement:Toggle({
+	Title = "Auto sprint",
+	Callback = function(on) print("auto sprint", on) end,
+})
+
+Bramble:Notify({ Title = "Loaded", Content = "Press RightShift to hide the menu.", Type = "Success" })
+```
+
+[`examples/Example.client.luau`](examples/Example.client.luau) is a full demo with every element,
+the key system and both addons.
+
+## Key system
+
+<p align="center">
+  <img src="media/key-screen.jpg" alt="Key screen" width="560">
+</p>
+
+```lua
+local Window = Bramble:CreateWindow({
+	Title = "My hub",
+	KeySystem = {
+		GetKeyLink = "https://your-site/get-key",
+		Validate = function(key)
+			-- check the key with your key service here
+			return true, "Premium"   -- or: return false, "Key expired"
+		end,
+	},
+})
+
+Window:Tab({ Title = "Extras", Icon = "star", Premium = true })
+```
+
+The title bar shows **Free** or **Premium**. Locked tabs show a lock in the sidebar, and locked
+rows show a Premium badge that reopens the key screen. Full details are in
+[DOCS.md](docs/DOCS.md#key-system-and-premium).
+
+## Addons
+
+```lua
+Window:Use(loadstring(game:HttpGet(
+	"https://raw.githubusercontent.com/Pallockpro/Bramble/main/addons/Stats.luau"
+))())
+```
+
+| Addon | What it adds |
+|---|---|
+| [Stats](addons/Stats.luau) | A tab with live FPS, ping and player count |
+| [Swatches](addons/Swatches.luau) | A colour-picker row: `Section:Swatches{ Colors = {...} }` |
+
+To write your own, read [docs/ADDONS.md](docs/ADDONS.md).
+
+## Docs
+
+- [docs/DOCS.md](docs/DOCS.md): every window option, element, method, theme token and icon name
+- [docs/ADDONS.md](docs/ADDONS.md): writing tabs, elements, icons and themes as addons
+
+## Repo layout
+
+```
+src/Bramble.luau            the library
+addons/                     optional addons
+examples/                   demo LocalScript
+docs/                       documentation
+logo/                       logo (SVG, PNG) and banner
+assets/sounds/              UI sounds as .ogg, if you'd rather upload your own
+media/                      screenshots, GIF and demo video
+```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
