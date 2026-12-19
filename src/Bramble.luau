@@ -983,6 +983,7 @@ function Bramble:CreateWindow(config)
 	self._navOrder = 0
 	self._dialogs = 0
 	self._toggleKeyListeners = {}
+	self._tierListeners = {}
 	self._locks = {}
 	-- Tiers: with no KeySystem and no Tier, everything is unlocked.
 	self.Tier = config.Tier or (config.KeySystem and "Free") or nil
@@ -1128,6 +1129,12 @@ function Bramble:CreateWindow(config)
 
 	-- Open -------------------------------------------------------------------
 	local function open()
+		-- DefaultTab (or a tab made with Default = true) is where the window opens,
+		-- after the welcome and key screens, whatever the tier.
+		local target = config.DefaultTab or self._defaultTab
+		if target ~= nil then
+			self:SelectTab(target, true)
+		end
 		self:SetVisible(true)
 	end
 	local function gate()
@@ -2018,6 +2025,9 @@ function Window:Tab(cfg)
 		_sections = 0,
 		_loadFn = type(cfg.Load) == "function" and cfg.Load or nil,
 	}, Tab)
+	if cfg.Default then
+		self._defaultTab = tab
+	end
 	self._navOrder += 1
 
 	local btn = create("TextButton", {
@@ -2403,6 +2413,84 @@ end
 -- Tabs & sections
 --------------------------------------------------------------------------------
 
+-- A large heading block for the top of a tab, e.g. a welcome page.
+-- {name} becomes the player's display name and {tier} the current tier; both stay current.
+function Tab:Hero(cfg)
+	cfg = cfg or {}
+	local w = self.Window
+	self.Empty.Visible = false
+	local frame = create("Frame", {
+		Name = "Hero",
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		LayoutOrder = self:_next(),
+		Parent = self.Page,
+	}, { pad(2, 8, 4, 12), list(Enum.FillDirection.Vertical, 6) })
+	if cfg.Icon then
+		local ic = glyph(cfg.Icon, 30, C("Accent"))
+		ic.Frame.LayoutOrder = 1
+		ic.Frame.Parent = frame
+		w:_paint(function(t)
+			ic:SetColor(C("Accent"), t)
+		end)
+		create("Frame", { Size = UDim2.fromOffset(1, 4), BackgroundTransparency = 1, LayoutOrder = 2, Parent = frame })
+	end
+	local title = label({
+		Name = "Title",
+		FontFace = Fonts.SemiBold,
+		TextSize = 26,
+		TextWrapped = true,
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		LayoutOrder = 3,
+		Parent = frame,
+	})
+	w:_theme(title, { TextColor3 = "Text" })
+	local desc = label({
+		Name = "Desc",
+		TextSize = 15,
+		RichText = true,
+		TextWrapped = true,
+		LineHeight = 1.15,
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		LayoutOrder = 4,
+		Parent = frame,
+	})
+	w:_theme(desc, { TextColor3 = "SubText" })
+
+	local texts = { Title = cfg.Title or "", Desc = cfg.Desc }
+	local function fill(text)
+		local player = Players.LocalPlayer
+		text = string.gsub(text, "{name}", function()
+			return player and player.DisplayName or ""
+		end)
+		text = string.gsub(text, "{tier}", function()
+			return w.Tier or "Free"
+		end)
+		return text
+	end
+	local function render()
+		title.Text = fill(texts.Title)
+		desc.Visible = texts.Desc ~= nil and texts.Desc ~= ""
+		desc.Text = fill(texts.Desc or "")
+	end
+	render()
+	table.insert(w._tierListeners, render)
+
+	local hero = { Frame = frame }
+	function hero:SetTitle(text)
+		texts.Title = text
+		render()
+	end
+	function hero:SetDesc(text)
+		texts.Desc = text
+		render()
+	end
+	return hero
+end
+
 function Tab:_next()
 	self._order += 1
 	return self._order
@@ -2733,106 +2821,6 @@ function Elements:Paragraph(cfg)
 	return el
 end
 
-function Elements:Button(cfg)
-	local s = self:_group()
-	local w = s.Window
-	local inline = cfg.ButtonText ~= nil
-	local r = s:_row(cfg, { Interactive = not inline })
-	local el = element(s, r, cfg)
-	el.Type = "Button"
-
-	local function fire()
-		w.Sound:Play("Click")
-		safeCall(cfg.Callback)
-	end
-	local control
-
-	if inline then
-		local style = cfg.Style or "Secondary"
-		local btn = create("TextButton", {
-			Name = "Action",
-			Text = cfg.ButtonText,
-			AutoButtonColor = false,
-			FontFace = Fonts.Medium,
-			TextSize = 14,
-			Size = UDim2.fromOffset(0, 32),
-			AutomaticSize = Enum.AutomaticSize.X,
-			LayoutOrder = 3,
-			Parent = r.Main,
-		}, { corner(5), pad(16, 16, 0, 0) })
-		local bs = stroke(C("Stroke"), 1, 0, "Inner")
-		bs.Parent = btn
-		local hovered, pressed = false, false
-		local scale = create("UIScale", { Parent = btn })
-		local function paint(t)
-			t = t or 0.14
-			local bg, fg
-			if style == "Primary" then
-				bg = pressed and C("AccentPress") or (hovered and C("AccentHover") or C("Accent"))
-				fg = C("OnAccent")
-			elseif style == "Danger" then
-				bg = pressed and C("Danger"):Lerp(BLACK, 0.12) or (hovered and C("DangerHover") or C("Danger"))
-				fg = rgb(255, 248, 245)
-			else
-				bg = pressed and C("SurfacePress") or (hovered and C("ControlHover") or C("Control"))
-				fg = C("Text")
-			end
-			tween(btn, { BackgroundColor3 = bg, TextColor3 = fg }, t)
-			tween(bs, { Color = C("StrokeStrong"), Transparency = style == "Secondary" and 0 or 1 }, t)
-		end
-		w:_paint(paint)
-		btn.MouseEnter:Connect(function()
-			hovered = true
-			paint()
-		end)
-		btn.MouseLeave:Connect(function()
-			hovered, pressed = false, false
-			paint()
-			tween(scale, { Scale = 1 }, 0.2)
-		end)
-		btn.InputBegan:Connect(function(input)
-			if isPress(input) then
-				pressed = true
-				paint(0.06)
-				tween(scale, { Scale = 0.96 }, 0.08, Enum.EasingStyle.Quad)
-			end
-		end)
-		btn.InputEnded:Connect(function(input)
-			if isPress(input) then
-				pressed = false
-				paint()
-				tween(scale, { Scale = 1 }, 0.25)
-			end
-		end)
-		btn.Activated:Connect(fire)
-		el.Button = btn
-		control = btn
-		function el:SetButtonText(text)
-			btn.Text = text
-		end
-	else
-		local chev = glyph(cfg.TrailingIcon or "chevron-right", 16, C("Muted"))
-		chev.Frame.LayoutOrder = 3
-		chev.Frame.Parent = r.Main
-		control = chev.Frame
-		w:_paint(function(t)
-			chev:SetColor(C("Muted"), t)
-		end)
-		r.OnHover = function(h)
-			chev:SetColor(h and C("SubText") or C("Muted"), 0.14)
-		end
-		r.Hit.Activated:Connect(fire)
-	end
-	attachKeybind(s, r, el, cfg, control, function()
-		fire()
-	end)
-
-	function el:Fire()
-		fire()
-	end
-	return el
-end
-
 -- Key binds for toggles and buttons.
 -- cfg.Keybind sets a key up front; the "Bind" chip (shown on row hover) lets the player pick
 -- one: click it, press a key. Escape cancels, Backspace clears. cfg.KeyMode = "Hold" makes a
@@ -2983,6 +2971,106 @@ local function attachKeybind(s, r, el, cfg, control, trigger)
 			end
 		end)
 	end
+end
+
+function Elements:Button(cfg)
+	local s = self:_group()
+	local w = s.Window
+	local inline = cfg.ButtonText ~= nil
+	local r = s:_row(cfg, { Interactive = not inline })
+	local el = element(s, r, cfg)
+	el.Type = "Button"
+
+	local function fire()
+		w.Sound:Play("Click")
+		safeCall(cfg.Callback)
+	end
+	local control
+
+	if inline then
+		local style = cfg.Style or "Secondary"
+		local btn = create("TextButton", {
+			Name = "Action",
+			Text = cfg.ButtonText,
+			AutoButtonColor = false,
+			FontFace = Fonts.Medium,
+			TextSize = 14,
+			Size = UDim2.fromOffset(0, 32),
+			AutomaticSize = Enum.AutomaticSize.X,
+			LayoutOrder = 3,
+			Parent = r.Main,
+		}, { corner(5), pad(16, 16, 0, 0) })
+		local bs = stroke(C("Stroke"), 1, 0, "Inner")
+		bs.Parent = btn
+		local hovered, pressed = false, false
+		local scale = create("UIScale", { Parent = btn })
+		local function paint(t)
+			t = t or 0.14
+			local bg, fg
+			if style == "Primary" then
+				bg = pressed and C("AccentPress") or (hovered and C("AccentHover") or C("Accent"))
+				fg = C("OnAccent")
+			elseif style == "Danger" then
+				bg = pressed and C("Danger"):Lerp(BLACK, 0.12) or (hovered and C("DangerHover") or C("Danger"))
+				fg = rgb(255, 248, 245)
+			else
+				bg = pressed and C("SurfacePress") or (hovered and C("ControlHover") or C("Control"))
+				fg = C("Text")
+			end
+			tween(btn, { BackgroundColor3 = bg, TextColor3 = fg }, t)
+			tween(bs, { Color = C("StrokeStrong"), Transparency = style == "Secondary" and 0 or 1 }, t)
+		end
+		w:_paint(paint)
+		btn.MouseEnter:Connect(function()
+			hovered = true
+			paint()
+		end)
+		btn.MouseLeave:Connect(function()
+			hovered, pressed = false, false
+			paint()
+			tween(scale, { Scale = 1 }, 0.2)
+		end)
+		btn.InputBegan:Connect(function(input)
+			if isPress(input) then
+				pressed = true
+				paint(0.06)
+				tween(scale, { Scale = 0.96 }, 0.08, Enum.EasingStyle.Quad)
+			end
+		end)
+		btn.InputEnded:Connect(function(input)
+			if isPress(input) then
+				pressed = false
+				paint()
+				tween(scale, { Scale = 1 }, 0.25)
+			end
+		end)
+		btn.Activated:Connect(fire)
+		el.Button = btn
+		control = btn
+		function el:SetButtonText(text)
+			btn.Text = text
+		end
+	else
+		local chev = glyph(cfg.TrailingIcon or "chevron-right", 16, C("Muted"))
+		chev.Frame.LayoutOrder = 3
+		chev.Frame.Parent = r.Main
+		control = chev.Frame
+		w:_paint(function(t)
+			chev:SetColor(C("Muted"), t)
+		end)
+		r.OnHover = function(h)
+			chev:SetColor(h and C("SubText") or C("Muted"), 0.14)
+		end
+		r.Hit.Activated:Connect(fire)
+	end
+	attachKeybind(s, r, el, cfg, control, function()
+		fire()
+	end)
+
+	function el:Fire()
+		fire()
+	end
+	return el
 end
 
 function Elements:Toggle(cfg)
@@ -4203,6 +4291,9 @@ function Window:SetTier(tier)
 	self.Tier = tier or "Free"
 	self.IsPremium = self.Tier ~= "Free"
 	self:_paintTier(0.35)
+	for _, fn in self._tierListeners do
+		fn(self.Tier)
+	end
 	if changed and self.TierScale then
 		self.TierScale.Scale = 0.82
 		tween(self.TierScale, { Scale = 1 }, 0.5)

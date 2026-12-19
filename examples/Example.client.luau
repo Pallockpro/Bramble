@@ -27,6 +27,8 @@ local Window = Bramble:CreateWindow({
 		Subtitle = "A small interface kit for Roblox experiences",
 		ButtonText = "Get started",
 	},
+	-- Where the window opens after the welcome and key screens (Free or Premium alike).
+	DefaultTab = "Home",
 	-- Key system: shown after the welcome screen. Anything marked Premium = true
 	-- stays locked until a key returns a Premium tier. Free/Premium shows in the title bar.
 	KeySystem = {
@@ -52,6 +54,31 @@ local function useAddon(name, options)
 	return module and Window:Use(module, options)
 end
 useAddon("Swatches")
+
+--------------------------------------------------------------------------------
+local Home = Window:Tab({ Title = "Home", Icon = "home" })
+Home:Hero({
+	Icon = "bramble",
+	Title = "Welcome, {name}",
+	Desc = "You're on <b>{tier}</b>. Pick a tab on the left to get started, or press RightShift to hide this menu.",
+})
+local Start = Home:Section("Get started")
+Start:Button({
+	Title = "Movement settings",
+	Desc = "Walk speed, jump height and sprint.",
+	Icon = "user",
+	Callback = function()
+		Window:SelectTab("Player")
+	end,
+})
+Start:Button({
+	Title = "Change the menu key",
+	Desc = "Or click the key next to your name.",
+	Icon = "keyboard",
+	Callback = function()
+		Window:SelectTab("Settings")
+	end,
+})
 
 --------------------------------------------------------------------------------
 Window:Section("Game")
