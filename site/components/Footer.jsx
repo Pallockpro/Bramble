@@ -14,6 +14,7 @@ export default function Footer() {
 					<Link href="/docs/" className="hover:text-fg">Docs</Link>
 					<Link href="/docs/addons/" className="hover:text-fg">Addons</Link>
 					<Link href="/docs/pro/" className="hover:text-fg">Pro</Link>
+					<Link href="/pro/" className="hover:text-fg">Pro access</Link>
 					<a href={site.repo} target="_blank" rel="noreferrer" className="hover:text-fg">GitHub</a>
 					{site.discordUrl && (
 						<a href={site.discordUrl} target="_blank" rel="noreferrer" className="hover:text-fg">Discord</a>

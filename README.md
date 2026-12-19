@@ -60,9 +60,7 @@ local Bramble = require(game.ReplicatedStorage.Bramble)
 **Option 2: loadstring.**
 
 ```lua
-local Bramble = loadstring(game:HttpGet(
-	"https://raw.githubusercontent.com/Pallockpro/Bramble/main/src/Bramble.luau"
-))()
+local Bramble = loadstring(game:HttpGet("https://bramble.thyanime.me/bramble.luau"))()
 ```
 
 Then build a window:
@@ -130,9 +128,7 @@ rows show a Premium badge that reopens the key screen. Full details are in
 ## Addons
 
 ```lua
-Window:Use(loadstring(game:HttpGet(
-	"https://raw.githubusercontent.com/Pallockpro/Bramble/main/addons/Stats.luau"
-))())
+Window:Use(loadstring(game:HttpGet("https://bramble.thyanime.me/addons/Stats.luau"))())
 ```
 
 | Addon | What it adds |

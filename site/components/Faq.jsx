@@ -23,7 +23,7 @@ const qa = [
 	},
 	{
 		q: "How do I buy Pro?",
-		a: "Join the Discord and open a ticket. Once you've paid, you get BramblePro.luau there, and the Pro docs are on this site. Host the file somewhere private or inline it into your script. Please don't post it publicly.",
+		a: "Join the Discord and open a ticket. Once you've paid, you get a Pro key. Load Pro with the site's loader and your key, or enter the key on the Pro access page to download the file. Please don't post the key publicly.",
 	},
 	{
 		q: "Does it work on mobile?",

@@ -89,9 +89,13 @@ export default function Pricing() {
 					<div className="relative mt-8 flex flex-col gap-3">
 						<BuyButton label="Buy on Discord" variant="berry" />
 						<p className="text-center text-[13px] leading-relaxed text-fg-3">
-							Join the Discord and open a ticket to pay. You get the Pro file in the ticket.{" "}
+							Join the Discord and open a ticket to pay. You get a key in the ticket that unlocks Pro.{" "}
 							<Link href="/docs/pro/" className="text-fg-2 underline decoration-line-2 underline-offset-4 hover:text-fg">
 								Pro docs
+							</Link>
+							{" · "}
+							<Link href="/pro/" className="text-fg-2 underline decoration-line-2 underline-offset-4 hover:text-fg">
+								Have a key?
 							</Link>
 						</p>
 					</div>

@@ -3,7 +3,9 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
+    "predev": "node scripts/copy-lib.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/copy-lib.mjs",
     "build": "next build"
   },
   "dependencies": {

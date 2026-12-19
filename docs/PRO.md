@@ -19,16 +19,24 @@ sounds, more icons, two new elements, saved configs and a ready-made settings pa
 ## Loading Pro
 
 To buy Pro, join the [Discord](https://discord.gg/8Bc9jXXEFw) and open a ticket. Once you've
-paid, you get `BramblePro.luau` in the ticket. Use it exactly like the free file: as a
-ModuleScript, or from your own host with `loadstring`.
+paid, you get a Pro key in the ticket.
+
+**With loadstring.** The site's Pro loader downloads Pro and unlocks it with your key:
 
 ```lua
-local Bramble = loadstring(game:HttpGet("https://your-host/BramblePro.luau"))()
+local Pro = loadstring(game:HttpGet("https://bramble.thyanime.me/pro.luau"))()
+local Bramble = Pro("YOUR-KEY")
 print(Bramble.Edition) --> "Pro"
 ```
 
-Please don't post the file publicly or resell it. Host it somewhere private, or inline it into
-your obfuscated script.
+A wrong key stops with "that key didn't work". Keys aren't case-sensitive.
+
+**As a file.** Enter your key at [bramble.thyanime.me/pro](https://bramble.thyanime.me/pro/) to
+download `BramblePro.luau` and use it like the free file: as a ModuleScript, or from your own
+private host with `loadstring`.
+
+Please don't post the key or the file publicly, or resell them. If your script is public,
+obfuscate it, since the key is in it.
 
 ## Window options
 

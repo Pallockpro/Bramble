@@ -35,7 +35,15 @@ local Bramble = require(game.ReplicatedStorage.Bramble)
 ```
 
 **With loadstring.** The file is self-contained (no `script` or `require` references), so it
-can be fetched and run directly wherever `loadstring` and an HTTP getter are available:
+can be fetched and run directly wherever `loadstring` and an HTTP getter are available. The
+website serves the latest release:
+
+```lua
+local Bramble = loadstring(game:HttpGet("https://bramble.thyanime.me/bramble.luau"))()
+```
+
+If you want a version that never changes under you, load it from GitHub with a commit SHA in
+place of `main`:
 
 ```lua
 local Bramble = loadstring(game:HttpGet(
@@ -43,15 +51,11 @@ local Bramble = loadstring(game:HttpGet(
 ))()
 ```
 
-Pin a commit SHA instead of `main` in the URL if you want a version that never changes under you.
-
 Addons load the same way. Each addon file returns a table, so you can pass the result straight
 to `Window:Use`:
 
 ```lua
-local Stats = loadstring(game:HttpGet(
-	"https://raw.githubusercontent.com/Pallockpro/Bramble/main/addons/Stats.luau"
-))()
+local Stats = loadstring(game:HttpGet("https://bramble.thyanime.me/addons/Stats.luau"))()
 Window:Use(Stats)
 ```
 

@@ -3,3 +3,6 @@ node_modules/
 out/
 AGENTS.md
 CLAUDE.md
+# Copied from ../src and ../addons by scripts/copy-lib.mjs
+public/bramble.luau
+public/addons/
