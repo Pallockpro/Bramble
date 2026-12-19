@@ -34,7 +34,7 @@ export default function Hero() {
 					className="mx-auto mb-7 inline-flex items-center gap-2 rounded-full border border-line-2 bg-ink-2/80 py-1 pr-3 pl-1 text-[13px] text-fg-2 transition-colors hover:border-fg-3"
 				>
 					<span className="rounded-full bg-berry px-2 py-0.5 text-[11px] font-semibold text-white">New</span>
-					Bramble Pro: 8 themes, configs, colour picker and more
+					Bramble Pro: an AI chat tab, recorded sound packs and more
 					<Icon name="right" size={14} />
 				</motion.a>
 
@@ -77,15 +77,6 @@ export default function Hero() {
 						<Icon name="file" size={16} />
 						Documentation
 					</Link>
-					<a
-						href={site.repo}
-						target="_blank"
-						rel="noreferrer"
-						className="inline-flex h-11 items-center gap-2 rounded-lg border border-line-2 px-5 text-[15px] font-medium transition-all hover:border-fg-3 hover:bg-ink-3 active:scale-[0.97]"
-					>
-						<Icon name="github" filled size={16} />
-						Free on GitHub
-					</a>
 				</motion.div>
 
 				<motion.div

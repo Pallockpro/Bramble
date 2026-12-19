@@ -30,7 +30,7 @@ return MyAddon
 Loading it:
 
 ```lua
-local MyAddon = loadstring(game:HttpGet("https://raw.githubusercontent.com/you/repo/main/MyAddon.luau"))()
+local MyAddon = loadstring(game:HttpGet("https://your-site.com/MyAddon.luau"))()
 local result = Window:Use(MyAddon, { Title = "Extras" })
 ```
 

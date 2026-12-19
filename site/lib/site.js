@@ -3,7 +3,6 @@
 export const site = {
 	name: "Bramble",
 	tagline: "A Roblox interface library that feels finished.",
-	repo: "https://github.com/Pallockpro/Bramble",
 	url: "https://bramble.thyanime.me",
 	// Served by the site itself (scripts/copy-lib.mjs copies src/Bramble.luau into public/).
 	raw: "https://bramble.thyanime.me/bramble.luau",

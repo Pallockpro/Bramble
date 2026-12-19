@@ -4,10 +4,10 @@ import { Marked } from "marked";
 import { gfmHeadingId, getHeadingList } from "marked-gfm-heading-id";
 import { markedHighlight } from "marked-highlight";
 import { highlight } from "./highlight";
-import { basePath, site } from "./site";
+import { basePath } from "./site";
 
 // The site renders the same markdown files that live in the repo's docs/ folder,
-// so the docs on GitHub and on the website never drift apart.
+// so the two never drift apart.
 const DOCS_DIR = path.join(process.cwd(), "..", "docs");
 
 export const pages = [
@@ -16,17 +16,16 @@ export const pages = [
 	{ slug: "pro", file: "PRO.md", title: "Bramble Pro", short: "Bramble Pro" },
 ];
 
-const blob = site.repo + "/blob/main/";
-const tree = site.repo + "/tree/main/";
-
 function rewriteLink(href) {
 	if (!href || /^(https?:|mailto:|#)/.test(href)) return href;
 	const [file, hash] = href.split("#");
 	const page = pages.find((p) => p.file === file);
 	if (page) return `${basePath}/docs/${page.slug ? page.slug + "/" : ""}${hash ? "#" + hash : ""}`;
-	// Anything else (source files, examples, addons) points at the repo on GitHub.
+	// Files the site serves itself (scripts/copy-lib.mjs): the library and the addons.
 	const rel = path.posix.normalize(path.posix.join("docs", file));
-	return (/\.[a-z0-9]+$/i.test(rel) ? blob : tree) + rel + (hash ? "#" + hash : "");
+	if (rel === "src/Bramble.luau") return `${basePath}/bramble.luau`;
+	if (/^addons\/[\w-]+\.luau$/.test(rel)) return `${basePath}/${rel}`;
+	return `${basePath}/docs/`;
 }
 
 export function loadDoc(slug) {
@@ -48,7 +47,7 @@ export function loadDoc(slug) {
 			walkTokens(token) {
 				if (token.type === "link") token.href = rewriteLink(token.href);
 				if (token.type === "image" && !/^https?:/.test(token.href)) {
-					token.href = "https://raw.githubusercontent.com/Pallockpro/Bramble/main/" + path.posix.normalize(path.posix.join("docs", token.href));
+					token.href = `${basePath}/` + path.posix.normalize(path.posix.join("docs", token.href));
 				}
 			},
 		},

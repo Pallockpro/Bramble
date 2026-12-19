@@ -372,5 +372,5 @@ About:Paragraph({
 })
 About:Paragraph({
 	Title = "Source",
-	Desc = "github.com/Pallockpro/Bramble",
+	Desc = "bramble.thyanime.me",
 })

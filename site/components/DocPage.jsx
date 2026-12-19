@@ -45,13 +45,15 @@ export default function DocPage({ doc }) {
 						</Link>
 					)}
 				</div>
-				<p className="mt-10 max-w-3xl text-sm text-fg-3">
-					Something unclear?{" "}
-					<a className="underline decoration-line-2 underline-offset-4 hover:text-fg" href={`${site.repo}/blob/main/docs/${doc.file}`} target="_blank" rel="noreferrer">
-						Edit this page on GitHub
-					</a>
-					.
-				</p>
+				{site.discordUrl && (
+					<p className="mt-10 max-w-3xl text-sm text-fg-3">
+						Something unclear?{" "}
+						<a className="underline decoration-line-2 underline-offset-4 hover:text-fg" href={site.discordUrl} target="_blank" rel="noreferrer">
+							Ask in the Discord
+						</a>
+						.
+					</p>
+				)}
 			</div>
 		</main>
 	);

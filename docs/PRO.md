@@ -2,7 +2,7 @@
 
 Bramble Pro is the paid edition of Bramble UI. It is the same single file and the same API, so
 any script written for the free version runs on Pro without changes. Pro adds more looks, more
-sounds, more icons, two new elements, saved configs and a ready-made settings page.
+sounds, more icons, two new elements, saved configs, a ready-made settings page and an AI chat.
 
 - [Loading Pro](#loading-pro)
 - [Window options](#window-options)
@@ -15,6 +15,7 @@ sounds, more icons, two new elements, saved configs and a ready-made settings pa
 - [Configs](#configs)
 - [Settings tab](#settings-tab)
 - [Watermark](#watermark)
+- [AI](#ai)
 
 ## Loading Pro
 
@@ -51,7 +52,7 @@ Everything from [DOCS.md](DOCS.md) still works. Pro adds these options to `Creat
 | Option | Type | What it does |
 | --- | --- | --- |
 | `Appearance` | table | Starting look, same shape as `Window:GetAppearance()` (see below). |
-| `SoundPack` | string | `"Classic"`, `"Soft"`, `"Crisp"`, `"Deep"`, `"Chime"` or `"Arcade"`. |
+| `SoundPack` | string | `"Classic"`, `"Soft"`, `"Crisp"`, `"Deep"`, `"Chime"`, `"Arcade"`, or a sample pack: `"Wood"`, `"Glass"`, `"Bubble"`, `"Keys"`, `"Marimba"`, `"Droplet"`, `"Kalimba"`, `"Felt"`. |
 | `HoverSounds` | boolean | A faint tick when the pointer moves over a row. |
 | `StartupSound` | boolean | Plays a short rising chord the first time the window opens. |
 | `Watermark` | boolean or table | Shows the watermark. A table is passed to `Window:Watermark`. |
@@ -137,6 +138,19 @@ Window:SetHoverSounds(true)
 
 **Sound packs** change the pitch, loudness and speed of every sound at once: Classic, Soft,
 Crisp, Deep, Chime (adds a soft harmony) and Arcade (high and quick).
+
+**Sample packs** swap the click for a short recorded hit, played through the same notes, so
+each sound keeps its shape and only the timbre changes: Wood, Glass, Bubble, Keys, Marimba,
+Droplet, Kalimba and Felt.
+
+```lua
+Window:SetSoundPack("Kalimba")
+```
+
+The samples (about 60 KB in all) download the first time a sample pack is used and are saved to
+`Bramble/sounds` in your executor's workspace, so later runs load them from disk. This needs an
+executor with `writefile` and `getcustomasset`. Without those, or for the moment before the
+download finishes, a sample pack plays the normal click instead, so nothing goes silent.
 
 **Your own sounds:**
 
@@ -249,3 +263,81 @@ Mark:Destroy()
 ```
 
 Tokens: `{title}` `{fps}` `{ping}` `{time}` `{name}` `{tier}` `{players}`.
+
+## AI
+
+Pro can talk to an AI model with no setup: it comes with a key for
+[Groq](https://groq.com), which runs the models. Requests go from the player's executor straight
+to Groq, which needs `request` (or `http_request`); most executors have it.
+
+**A whole tab in one line:**
+
+```lua
+Window:AITab({
+	Title = "Assistant",                -- tab name
+	Greeting = "Hi. Ask me about this script.",
+	System = "You help players use My Script. Keep answers short.",
+})
+```
+
+The chat fills the page and follows the window when it's resized. Pass `Height` to fix it.
+
+**Or put a chat in any section:**
+
+```lua
+local Chat = Section:AIChat({
+	Title = "Ask the AI",
+	Desc = "Replies can be wrong.",
+	Greeting = "Hi. What can I help with?",
+	System = "You are a helpful assistant.",   -- instructions the model follows
+	Placeholder = "Ask anything…",
+	Height = 260,                              -- height of the message area
+	MaxHistory = 16,                           -- messages it remembers
+	Callback = function(reply, question) end,
+})
+
+Chat:Send("How do I hide the menu?")
+Chat:Push("assistant", "Something you want shown as a reply")
+Chat:Clear()
+Chat:SetSystem("New instructions")
+local history = Chat:GetHistory()           -- { { role, content }, ... }
+```
+
+Replies type themselves out, and `**bold**`, `` `code` ``, headings and bullet lists show as
+formatting.
+
+**From your own code** (these wait for the reply, so call them inside `task.spawn` if you don't
+want your script to pause):
+
+```lua
+local reply, err = Bramble.AI:Ask("Give me a random pet name.")
+if reply then
+	print(reply)
+else
+	warn(err)
+end
+
+-- With a conversation and options
+local reply = Bramble.AI:Chat({
+	{ role = "user", content = "My name is Sam." },
+	{ role = "assistant", content = "Hi Sam." },
+	{ role = "user", content = "What's my name?" },
+}, { System = "Answer in one word.", Temperature = 0.2, MaxTokens = 50 })
+
+-- Without waiting
+Bramble.AI:AskAsync("Say hi", function(reply, err) end)
+```
+
+| Setting | Default | |
+| --- | --- | --- |
+| `Bramble.AI.Model` | `"openai/gpt-oss-120b"` | Change with `Bramble.AI:SetModel(name)`. |
+| `Bramble.AI.Fallbacks` | `gpt-oss-20b`, `qwen3.8-27b` | Used when the model is missing or overloaded. |
+| `Bramble.AI.System` | short and helpful | Default instructions for every request. |
+| `Bramble.AI.Cooldown` | `1` | Seconds between requests from one player. |
+| `Bramble.AI.MaxTokens` | `800` | Longest reply. |
+
+**Your own key.** To use your own Groq account instead (free keys at console.groq.com):
+
+```lua
+Bramble.AI:SetKey("gsk_...")
+```

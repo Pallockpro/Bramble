@@ -52,15 +52,6 @@ export default function Nav() {
 					))}
 				</div>
 				<div className="ml-auto hidden items-center gap-2 md:flex">
-					<a
-						href={site.repo}
-						target="_blank"
-						rel="noreferrer"
-						className="flex h-9 items-center gap-2 rounded-lg px-3 text-sm text-fg-2 transition-colors hover:bg-ink-3 hover:text-fg"
-					>
-						<Icon name="github" filled size={17} />
-						GitHub
-					</a>
 					{site.discordUrl && (
 						<a
 							href={site.discordUrl}
@@ -97,9 +88,6 @@ export default function Nav() {
 									{l.label}
 								</Link>
 							))}
-							<a href={site.repo} target="_blank" rel="noreferrer" className="rounded-lg px-3 py-2.5 text-fg-2 hover:bg-ink-3">
-								GitHub
-							</a>
 							{site.discordUrl && (
 								<a href={site.discordUrl} target="_blank" rel="noreferrer" className="rounded-lg px-3 py-2.5 text-fg-2 hover:bg-ink-3">
 									Discord

@@ -19,7 +19,8 @@ const pro = [
 	"Saved configs with load on start",
 	"A ready-made Settings tab in one line",
 	"Fonts, corner roundness, transparency and size",
-	"56 more icons, 11 more sounds and 6 sound packs",
+	"56 more icons, 11 more sounds and 14 sound packs, 8 of them recorded",
+	"An AI chat tab, and Bramble.AI for your own features",
 	"Draggable watermark with fps, ping and time",
 	"The Pro docs, with an example for every feature",
 ];
@@ -58,15 +59,13 @@ export default function Pricing() {
 							<Item key={f}>{f}</Item>
 						))}
 					</ul>
-					<a
-						href={site.repo}
-						target="_blank"
-						rel="noreferrer"
+					<Link
+						href="/docs/#loading-bramble"
 						className="mt-8 inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-line-2 text-[15px] font-medium transition-all hover:border-fg-3 hover:bg-ink-3 active:scale-[0.98]"
 					>
-						<Icon name="github" filled size={16} />
-						Get it on GitHub
-					</a>
+						<Icon name="file" size={16} />
+						Get the loadstring
+					</Link>
 				</Reveal>
 
 				<Reveal y={24} delay={0.08} className="relative flex flex-col overflow-hidden rounded-2xl border border-berry/50 bg-ink-2 p-7">
