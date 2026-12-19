@@ -373,7 +373,7 @@ function Sound.new(parent)
 	local ok = pcall(function()
 		local out = Instance.new("AudioDeviceOutput")
 		out.Parent = folder
-		for i = 1, 6 do
+		for i = 1, 10 do
 			local p = Instance.new("AudioPlayer")
 			p.Asset = DEFAULT_SOUND
 			p.Parent = folder
@@ -388,7 +388,7 @@ function Sound.new(parent)
 	if not ok then
 		table.clear(self.Pool)
 		folder:ClearAllChildren()
-		for i = 1, 6 do
+		for i = 1, 10 do
 			self.Pool[i] = create("Sound", { SoundId = DEFAULT_SOUND, Parent = folder })
 		end
 	end
@@ -1156,7 +1156,7 @@ end
 function Window:_rescale()
 	local vp = self._viewport()
 	local fit = math.min(1, (vp.X - 32) / self.Size.X, (vp.Y - 32) / self.Size.Y)
-	self.BaseScale = math.clamp(fit, 0.5, 1) * (self.Config.Scale or 1)
+	self.BaseScale = math.clamp(fit, 0.5, 1) * (self.UserScale or self.Config.Scale or 1)
 	if self.Visible and not self._animatingScale then
 		self.UIScale.Scale = self.BaseScale
 	end
@@ -1788,7 +1788,7 @@ function Window:SetVisible(visible)
 			onDone(tween(scale, { Scale = self.BaseScale }, 0.5), function()
 				self._animatingScale = false
 			end)
-			tween(body, { GroupTransparency = 0 }, 0.2, Enum.EasingStyle.Quad)
+			tween(body, { GroupTransparency = self.WindowTransparency or 0 }, 0.2, Enum.EasingStyle.Quad)
 		else
 			-- First open: rise into place.
 			holder.Position = target + UDim2.fromOffset(0, 16)
@@ -1797,7 +1797,7 @@ function Window:SetVisible(visible)
 			onDone(tween(scale, { Scale = self.BaseScale }, 0.5), function()
 				self._animatingScale = false
 			end)
-			tween(body, { GroupTransparency = 0 }, 0.24, Enum.EasingStyle.Quad)
+			tween(body, { GroupTransparency = self.WindowTransparency or 0 }, 0.24, Enum.EasingStyle.Quad)
 		end
 		self._minimized = false
 		for i, layer in self.Shadow do
@@ -3981,6 +3981,13 @@ Bramble.Kit = {
 
 Bramble.Addons = {}
 Bramble.Elements = Elements
+-- The classes themselves, for addons that add methods (e.g. function Bramble.Window:MyThing()).
+Bramble.Window = Window
+Bramble.Tab = Tab
+Bramble.Section = Section
+Bramble.SoundClass = Sound
+Bramble.SoundKinds = SoundKinds
+Bramble.DefaultSound = DEFAULT_SOUND
 
 local RESERVED = { Section = true, Space = true, Select = true, _group = true, _next = true, _row = true, _reflow = true }
 
