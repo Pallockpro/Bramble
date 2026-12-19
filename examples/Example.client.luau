@@ -35,12 +35,18 @@ local Window = Bramble:CreateWindow({
 		Title = "Enter your key",
 		Note = "Free unlocks the basics. A Premium key unlocks everything.",
 		GetKeyLink = "https://example.com/get-key", -- your key page
-		AllowFree = true,
+		-- true shows "Continue free". Set it to false to require a key, e.g. when your key
+		-- service gives out both free keys and premium keys.
+		FreeButton = true,
 		-- Demo only: replace with Validate below once your key service is set up.
-		Keys = { "BRAMBLE-PREMIUM-DEMO" },
+		Keys = {
+			["BRAMBLE-FREE-DEMO"] = "Free",
+			["BRAMBLE-PREMIUM-DEMO"] = "Premium",
+		},
 		-- Validate = function(key)
 		-- 	-- Check the key with your provider here. Return:
-		-- 	--   true, "Premium"        -> unlocked
+		-- 	--   true, "Premium"        -> unlocked as Premium
+		-- 	--   true, "Free"           -> a valid free key
 		-- 	--   false, "Key expired"   -> message shown under the field
 		-- end,
 	},

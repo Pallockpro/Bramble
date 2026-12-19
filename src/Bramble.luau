@@ -4513,6 +4513,12 @@ end
 
 function Window:_keyScreen(reprompt, done)
 	local ks = type(self.Config.KeySystem) == "table" and self.Config.KeySystem or {}
+	-- FreeButton = false hides "Continue free": a key is required to get in, e.g. when your
+	-- key service hands out both free and premium keys. (AllowFree is the older name.)
+	local showFree = ks.FreeButton
+	if showFree == nil then
+		showFree = ks.AllowFree ~= false
+	end
 	self._keyOpen = true
 	self._gated = not reprompt
 
@@ -4580,7 +4586,9 @@ function Window:_keyScreen(reprompt, done)
 		Parent = head,
 	})
 	label({
-		Text = ks.Note or "Paste your key to unlock Premium, or carry on with the free features.",
+		Text = ks.Note
+			or (showFree and "Paste your key to unlock Premium, or carry on with the free features.")
+			or "Paste your key to continue.",
 		TextSize = 14,
 		RichText = true,
 		TextWrapped = true,
@@ -4672,7 +4680,7 @@ function Window:_keyScreen(reprompt, done)
 		n += 1
 		getBtn = actionButton(buttons, "Get key", "Secondary", n)
 	end
-	if reprompt or ks.AllowFree ~= false then
+	if reprompt or showFree then
 		n += 1
 		freeBtn = actionButton(buttons, reprompt and "Not now" or "Continue free", "Secondary", n)
 	end
@@ -4827,11 +4835,15 @@ function Window:_keyScreen(reprompt, done)
 		task.delay(0.08, done)
 	end
 
+	-- Without Validate, Keys is checked locally (for testing). Either a list, where every
+	-- key is Premium, or a map from key to tier: { ["FREE-1"] = "Free", ["PRO-1"] = "Premium" }.
 	local validate = ks.Validate
 		or function(key)
-			for _, k in ks.Keys or {} do
-				if k == key then
+			for k, v in ks.Keys or {} do
+				if type(k) == "number" and v == key then
 					return true, "Premium"
+				elseif k == key then
+					return true, type(v) == "string" and v or "Premium"
 				end
 			end
 			return false, "That key isn't valid. Check it and try again."
