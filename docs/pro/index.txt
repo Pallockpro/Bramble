@@ -23,11 +23,11 @@ c:X
 e:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":["$Lf",[["$","script","script-0",{"src":"/_next/static/chunks/36rpoevw21h5_.js","async":true,"nonce":"$undefined"}]],["$","$L10",null,{"children":["$","$11",null,{"name":"Next.MetadataOutlet","children":"$@12"}]}]]}],"p":false,"v":null}}]]
 d:[["children",{"s":{"n":"slug","t":"d","k":"pro","s":[]},"h":131584,"d":{"r":["$","$1","c",{"children":[null,["$","$L7",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L8",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$c"},"c":"$Qe"}]]
 b:[["children",{"s":"docs","h":262656,"d":{"r":["$","$1","c",{"children":[null,["$","$L7",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L8",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$c"},"c":"$Qd"}]]
-0:{"P":null,"c":["","docs","pro",""],"q":"","i":false,"t":{"t":{"s":"","h":262672,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/25sa99wbxq6vl.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/_next/static/chunks/0eyerf03fnfuj.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/00jr5w44c7kwu.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/_next/static/chunks/1r61dxmnd301l.js","async":true,"nonce":"$undefined"}],["$","script","script-3",{"src":"/_next/static/chunks/02q5p1isql6gb.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","className":"Ur3q_a_variable iaM1Ya_variable","children":["$","body",null,{"children":[["$","$L6",null,{}],["$","$L7",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L8",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","main",null,{"className":"mx-auto flex min-h-[60dvh] max-w-xl flex-col items-center justify-center px-5 text-center","children":[["$","div",null,{"className":"font-mono text-sm text-berry-2","children":"404"}],["$","h1",null,{"className":"mt-3 text-3xl font-semibold tracking-tight","children":"This page fell off the bush."}],["$","$La",null,{"href":"/","className":"mt-8 rounded-lg border border-line-2 px-4 py-2 text-sm hover:bg-ink-3","children":"Back home"}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}],["$","footer",null,{"className":"border-t border-line","children":["$","div",null,{"className":"mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 text-sm text-fg-3 sm:flex-row sm:items-center","children":[["$","div",null,{"className":"flex items-center gap-2.5","children":[["$","img",null,{"src":"/logo.svg","width":18,"height":18,"alt":"","className":""}],["$","span",null,{"children":["© ",2026," Bramble UI. Not affiliated with Roblox."]}]]}],["$","div",null,{"className":"flex flex-wrap gap-5 sm:ml-auto","children":[["$","$La",null,{"href":"/docs/","className":"hover:text-fg","children":"Docs"}],["$","$La",null,{"href":"/docs/addons/","className":"hover:text-fg","children":"Addons"}],["$","$La",null,{"href":"/docs/pro/","className":"hover:text-fg","children":"Pro"}],["$","$La",null,{"href":"/pro/","className":"hover:text-fg","children":"Pro access"}],["$","a",null,{"href":"https://github.com/Pallockpro/Bramble","target":"_blank","rel":"noreferrer","className":"hover:text-fg","children":"GitHub"}],["$","a",null,{"href":"https://discord.gg/8Bc9jXXEFw","target":"_blank","rel":"noreferrer","className":"hover:text-fg","children":"Discord"}]]}]]}]}]]}]}]]}],"p":false,"v":null},"c":"$Qb"},"h":{"r":["$","$1","h",{"children":[null,["$","$L14",null,{"children":"$L15"}],["$","$L17",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$11",null,{"name":"Next.Metadata","children":"$L18"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$19",[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/25sa99wbxq6vl.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"FWdhj6RVqBC0CAysGTY9V"}
+0:{"P":null,"c":["","docs","pro",""],"q":"","i":false,"t":{"t":{"s":"","h":262672,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/25sa99wbxq6vl.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/_next/static/chunks/0eyerf03fnfuj.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/00jr5w44c7kwu.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/_next/static/chunks/1r61dxmnd301l.js","async":true,"nonce":"$undefined"}],["$","script","script-3",{"src":"/_next/static/chunks/02q5p1isql6gb.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","className":"Ur3q_a_variable iaM1Ya_variable","children":["$","body",null,{"children":[["$","$L6",null,{}],["$","$L7",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L8",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","main",null,{"className":"mx-auto flex min-h-[60dvh] max-w-xl flex-col items-center justify-center px-5 text-center","children":[["$","div",null,{"className":"font-mono text-sm text-berry-2","children":"404"}],["$","h1",null,{"className":"mt-3 text-3xl font-semibold tracking-tight","children":"This page fell off the bush."}],["$","$La",null,{"href":"/","className":"mt-8 rounded-lg border border-line-2 px-4 py-2 text-sm hover:bg-ink-3","children":"Back home"}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}],["$","footer",null,{"className":"border-t border-line","children":["$","div",null,{"className":"mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 text-sm text-fg-3 sm:flex-row sm:items-center","children":[["$","div",null,{"className":"flex items-center gap-2.5","children":[["$","img",null,{"src":"/logo.svg","width":18,"height":18,"alt":"","className":""}],["$","span",null,{"children":["© ",2026," Bramble UI. Not affiliated with Roblox."]}]]}],["$","div",null,{"className":"flex flex-wrap gap-5 sm:ml-auto","children":[["$","$La",null,{"href":"/docs/","className":"hover:text-fg","children":"Docs"}],["$","$La",null,{"href":"/docs/addons/","className":"hover:text-fg","children":"Addons"}],["$","$La",null,{"href":"/docs/pro/","className":"hover:text-fg","children":"Pro"}],["$","$La",null,{"href":"/pro/","className":"hover:text-fg","children":"Pro access"}],["$","a",null,{"href":"https://github.com/Pallockpro/Bramble","target":"_blank","rel":"noreferrer","className":"hover:text-fg","children":"GitHub"}],["$","a",null,{"href":"https://discord.gg/8Bc9jXXEFw","target":"_blank","rel":"noreferrer","className":"hover:text-fg","children":"Discord"}]]}]]}]}]]}]}]]}],"p":false,"v":null},"c":"$Qb"},"h":{"r":["$","$1","h",{"children":[null,["$","$L14",null,{"children":"$L15"}],["$","$L17",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$11",null,{"name":"Next.Metadata","children":"$L18"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$19",[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/25sa99wbxq6vl.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"ca4-eH4RGpb6W2AhRQkp2"}
 1a:I[50032,["$2","$3","$4","$5","$9"],"default"]
 1b:I[53959,["$2","$3","$4","$5","$9"],"default"]
 c:C
-1c:T3961,<h1 id="bramble-pro">Bramble Pro</h1>
+1c:T3a1c,<h1 id="bramble-pro">Bramble Pro</h1>
 <p>Bramble Pro is the paid edition of Bramble UI. It is the same single file and the same API, so
 any script written for the free version runs on Pro without changes. Pro adds more looks, more
 sounds, more icons, two new elements, saved configs and a ready-made settings page.</p>
@@ -102,7 +102,7 @@ obfuscate it, since the key is in it.</p>
 <tr>
 <td><code>OnAppearanceChanged</code></td>
 <td>function(what, value)</td>
-<td>Called when transparency, roundness, font or scale changes.</td>
+<td>Called when transparency, roundness, font, scale or the shadow changes.</td>
 </tr>
 </tbody></table>
 <pre><code class="hljs language-lua"><span class="hljs-keyword">local</span> Window = Bramble:CreateWindow({
@@ -163,6 +163,11 @@ own dropdowns.</p>
 <td>On top of the automatic small-screen scaling.</td>
 </tr>
 <tr>
+<td><code>Window:SetShadow(on)</code></td>
+<td>true / false</td>
+<td>The soft shadow around the window. Saved in configs.</td>
+</tr>
+<tr>
 <td><code>Window:GetAppearance()</code></td>
 <td></td>
 <td>Returns a table you can save.</td>
@@ -176,7 +181,7 @@ own dropdowns.</p>
 <p>Fonts: Builder Sans, Gotham, Montserrat, Nunito, Roboto, Source Sans, Ubuntu, Titillium
 (<code>Bramble.FontList</code>).</p>
 <pre><code class="hljs language-lua"><span class="hljs-keyword">local</span> look = Window:GetAppearance()
-<span class="hljs-comment">-- { Theme, Accent (hex), Transparency, Roundness, Font, Scale, SoundPack, Volume }</span>
+<span class="hljs-comment">-- { Theme, Accent (hex), Transparency, Roundness, Font, Scale, Shadow, SoundPack, Volume }</span>
 </code></pre><p>Elements added later pick up the current roundness and font automatically.</p>
 <h2 id="sounds">Sounds</h2>
 <p>Pro adds eleven sounds. All of them are built from Roblox&#39;s own UI click at different pitches
@@ -280,14 +285,14 @@ Window:LoadAutoload()
 <pre><code class="hljs language-lua"><span class="hljs-keyword">local</span> Settings = Window:SettingsTab({
 	Title = <span class="hljs-string">&quot;Settings&quot;</span>,      <span class="hljs-comment">-- optional</span>
 	Icon = <span class="hljs-string">&quot;settings&quot;</span>,       <span class="hljs-comment">-- optional</span>
-	Appearance = <span class="hljs-literal">true</span>,       <span class="hljs-comment">-- theme, accent, font, transparency, roundness, size</span>
+	Appearance = <span class="hljs-literal">true</span>,       <span class="hljs-comment">-- theme, accent, font, transparency, roundness, size, shadow</span>
 	Interface = <span class="hljs-literal">true</span>,        <span class="hljs-comment">-- menu key, sounds, sound pack, volume, hover sounds, watermark, key pop-ups</span>
 	Configs = <span class="hljs-literal">true</span>,          <span class="hljs-comment">-- name box, save, list, load, delete, load on start</span>
 	Watermark = { Text = <span class="hljs-string">&quot;{title} · {fps} fps&quot;</span> }, <span class="hljs-comment">-- used when the player turns the watermark on</span>
 })
 </code></pre><p>Turn off any group with <code>false</code>. You can keep adding your own sections to the tab it returns,
 and <code>Settings.Controls</code> gives you the built-in controls (<code>Theme</code>, <code>Accent</code>, <code>Font</code>,
-<code>Transparency</code>, <code>Roundness</code>, <code>Scale</code>, <code>SoundPack</code>, <code>Volume</code>).</p>
+<code>Transparency</code>, <code>Roundness</code>, <code>Scale</code>, <code>Shadow</code>, <code>SoundPack</code>, <code>Volume</code>).</p>
 <h2 id="watermark">Watermark</h2>
 <p>A small draggable pill showing live info.</p>
 <pre><code class="hljs language-lua"><span class="hljs-keyword">local</span> Mark = Window:Watermark({
