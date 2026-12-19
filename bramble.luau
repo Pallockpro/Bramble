@@ -2,16 +2,16 @@
 --[[
 	Bramble UI  ·  v1.0.0
 	A WinUI-flavoured interface library for Roblox experiences.
-	One ModuleScript, no uploaded assets: icons are drawn from frames, sounds ship with Roblox.
-	https://github.com/Pallockpro/Bramble
+	One file, no uploaded assets: icons are drawn from frames, sounds ship with Roblox.
+	https://bramble.thyanime.me
 
-	Quick start (LocalScript):
+	Quick start (run it in your executor):
 
-		local Bramble = require(game.ReplicatedStorage.Bramble)
+		local Bramble = loadstring(game:HttpGet("https://bramble.thyanime.me/bramble.luau"))()
 
 		local Window = Bramble:CreateWindow({
-			Title = "District 09",
-			Subtitle = "v0.4",
+			Title = "My Script",
+			Subtitle = "v1.0",
 			Welcome = true,                         -- intro screen with falling blackberries
 		})
 
@@ -20,7 +20,7 @@
 		Movement:Slider({ Title = "Walk speed", Min = 8, Max = 40, Default = 16, Callback = function(v) end })
 		Movement:Toggle({ Title = "Auto sprint", Default = false, Callback = function(on) end })
 
-	Full API: README.md
+	Full API: https://bramble.thyanime.me/docs/
 ]]
 
 local Players = game:GetService("Players")
@@ -1097,7 +1097,16 @@ function Bramble:CreateWindow(config)
 	})
 	self:_theme(self.DialogLayer, { BackgroundColor3 = "Overlay" })
 
-	gui.Parent = config.Parent or guiParent()
+	-- The window joins the game at the end of this frame, not now. Tabs, sections and
+	-- elements a script adds right after CreateWindow are then built off-screen and laid
+	-- out once, instead of the engine redoing layout for every one of them. No frame is
+	-- drawn in between, so nothing looks different.
+	local guiTarget = config.Parent or guiParent()
+	task.defer(function()
+		if not self.Destroyed and gui.Parent == nil then
+			gui.Parent = guiTarget
+		end
+	end)
 	table.insert(Bramble.Windows, self)
 
 	-- Running the same script again (common in executors) replaces its old window instead of
@@ -1979,6 +1988,12 @@ function Window:Destroy()
 		c:Disconnect()
 	end
 	table.clear(self._conns)
+	-- Pages that were never opened aren't inside the window yet, so they go separately.
+	for _, t in self.Tabs do
+		if t.Page and t.Page.Parent == nil then
+			t.Page:Destroy()
+		end
+	end
 	local idx = table.find(Bramble.Windows, self)
 	if idx then
 		table.remove(Bramble.Windows, idx)
@@ -2161,7 +2176,8 @@ function Window:Tab(cfg)
 		ScrollBarThickness = 4,
 		VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
 		Visible = false,
-		Parent = self.Pages,
+		-- No parent yet: a page joins the window the first time its tab opens (_mountPage),
+		-- so tabs nobody has looked at cost the engine nothing.
 	}, { pad(28, 20, 2, 28), list(Enum.FillDirection.Vertical, 6) })
 	self:_theme(page, { ScrollBarImageColor3 = "StrokeStrong" })
 	tab.Page = page
@@ -2368,12 +2384,23 @@ function Tab:SetLoading(on)
 	end
 end
 
+-- Pages are kept out of the window until their tab is first opened (see Window:Tab).
+function Window:_mountPage(t)
+	if t.Page.Parent == nil and not self.Destroyed then
+		t.Page.Parent = self.Pages
+	end
+end
+
 function Window:_showActive()
 	for _, t in self.Tabs do
 		local active = t == self.Active
 		local locked = t.Premium and not self.IsPremium
 		local loading = t.Loading and t.Skeleton ~= nil and not locked
-		t.Page.Visible = active and not locked and not loading
+		local shown = active and not locked and not loading
+		t.Page.Visible = shown
+		if shown then
+			self:_mountPage(t)
+		end
 		if t.LockPanel then
 			t.LockPanel.Visible = active and locked
 		end
@@ -2405,6 +2432,11 @@ function Window:SelectTab(tab, instant)
 	self.Active = tab
 	if tab._loadFn and not tab._loadStarted then
 		self:_startLoad(tab)
+	end
+	-- Attach the page now, still hidden, so its one-time setup lands while the old page
+	-- fades out rather than on the frame the new one slides in.
+	if not (tab.Premium and not self.IsPremium) then
+		self:_mountPage(tab)
 	end
 	for _, t in self.Tabs do
 		t._paintNav(instant and 0 or nil)
@@ -3591,8 +3623,16 @@ function Elements:Dropdown(cfg)
 		return n * (OPTION_H + 2) - 2 + 10
 	end
 
+	-- Option rows are made the first time the list opens. Until then the drawer is closed
+	-- (zero height, clipped), so nobody can see the difference.
+	local built = false
+	local build
+
 	local function setOpen(o)
 		open = o
+		if o and not built then
+			build()
+		end
 		paintSel()
 		tween(chev.Frame, { Rotation = o and 180 or 0 }, 0.28)
 		tween(drawer, { Size = UDim2.new(1, 0, 0, o and drawerHeight() or 0) }, o and 0.32 or 0.22)
@@ -3621,7 +3661,8 @@ function Elements:Dropdown(cfg)
 		end
 	end
 
-	local function build()
+	function build()
+		built = true
 		for _, v in optionViews do
 			v.Button:Destroy()
 		end
@@ -3710,7 +3751,6 @@ function Elements:Dropdown(cfg)
 			tween(drawer, { Size = UDim2.new(1, 0, 0, drawerHeight()) }, 0.25)
 		end
 	end
-	build()
 	w:_paint(paintOptions)
 
 	sel.MouseEnter:Connect(function()
@@ -3761,7 +3801,9 @@ function Elements:Dropdown(cfg)
 			table.clear(selected)
 			value = nil
 		end
-		build()
+		if built then
+			build()
+		end
 		paintSelText()
 	end
 	function el:Open()
@@ -5056,6 +5098,10 @@ local function toastGui()
 	})
 	Toasts.Sound = Sound.new(Toasts.Gui)
 	Toasts.Loop = Stepped:Connect(function(dt)
+		-- Nothing on screen: skip the copy so an idle frame allocates nothing.
+		if #Toasts.List == 0 then
+			return
+		end
 		for _, t in table.clone(Toasts.List) do
 			if not t.Hovered and not t.Closing then
 				t.Left -= dt

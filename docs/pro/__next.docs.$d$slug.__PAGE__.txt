@@ -1,6 +1,6 @@
 1:"$Sreact.fragment"
-2:"/_next/static/chunks/0eyerf03fnfuj.js"
-3:"/_next/static/chunks/00jr5w44c7kwu.js"
+2:"/_next/static/chunks/2ap04qm6dhc86.js"
+3:"/_next/static/chunks/3vc578rj750g_.js"
 4:"/_next/static/chunks/1r61dxmnd301l.js"
 5:"/_next/static/chunks/02q5p1isql6gb.js"
 6:I[65583,["$2","$3","$4","$5"],"default"]
@@ -21,10 +21,10 @@ a:I[22016,["$2","$3","$4","$5","$9"],""]
 c:X
 f:X
 f:C
-15:T3b53,<h1 id="bramble-pro">Bramble Pro</h1>
+15:T538f,<h1 id="bramble-pro">Bramble Pro</h1>
 <p>Bramble Pro is the paid edition of Bramble UI. It is the same single file and the same API, so
 any script written for the free version runs on Pro without changes. Pro adds more looks, more
-sounds, more icons, two new elements, saved configs and a ready-made settings page.</p>
+sounds, more icons, two new elements, saved configs, a ready-made settings page and an AI chat.</p>
 <h2 id="loading-pro">Loading Pro</h2>
 <p>To buy Pro, join the <a href="https://discord.gg/8Bc9jXXEFw">Discord</a> and open a ticket. Once you&#39;ve
 paid, you get a Pro key in the ticket.</p>
@@ -63,7 +63,7 @@ resell your key.</p>
 <tr>
 <td><code>SoundPack</code></td>
 <td>string</td>
-<td><code>&quot;Classic&quot;</code>, <code>&quot;Soft&quot;</code>, <code>&quot;Crisp&quot;</code>, <code>&quot;Deep&quot;</code>, <code>&quot;Chime&quot;</code> or <code>&quot;Arcade&quot;</code>.</td>
+<td><code>&quot;Classic&quot;</code>, <code>&quot;Soft&quot;</code>, <code>&quot;Crisp&quot;</code>, <code>&quot;Deep&quot;</code>, <code>&quot;Chime&quot;</code>, <code>&quot;Arcade&quot;</code>, or a sample pack: <code>&quot;Wood&quot;</code>, <code>&quot;Glass&quot;</code>, <code>&quot;Bubble&quot;</code>, <code>&quot;Keys&quot;</code>, <code>&quot;Marimba&quot;</code>, <code>&quot;Droplet&quot;</code>, <code>&quot;Kalimba&quot;</code>, <code>&quot;Felt&quot;</code>.</td>
 </tr>
 <tr>
 <td><code>HoverSounds</code></td>
@@ -229,6 +229,14 @@ Window:SetVolume(<span class="hljs-number">0.8</span>)          <span class="hlj
 Window:SetHoverSounds(<span class="hljs-literal">true</span>)
 </code></pre><p><strong>Sound packs</strong> change the pitch, loudness and speed of every sound at once: Classic, Soft,
 Crisp, Deep, Chime (adds a soft harmony) and Arcade (high and quick).</p>
+<p><strong>Sample packs</strong> swap the click for a short recorded hit, played through the same notes, so
+each sound keeps its shape and only the timbre changes: Wood, Glass, Bubble, Keys, Marimba,
+Droplet, Kalimba and Felt.</p>
+<pre><code class="hljs language-lua">Window:SetSoundPack(<span class="hljs-string">&quot;Kalimba&quot;</span>)
+</code></pre><p>The samples (about 60 KB in all) download the first time a sample pack is used and are saved to
+<code>Bramble/sounds</code> in your executor&#39;s workspace, so later runs load them from disk. This needs an
+executor with <code>writefile</code> and <code>getcustomasset</code>. Without those, or for the moment before the
+download finishes, a sample pack plays the normal click instead, so nothing goes silent.</p>
 <p><strong>Your own sounds:</strong></p>
 <pre><code class="hljs language-lua"><span class="hljs-comment">-- A chord built from the default click: each note is { pitch, delay, volume }</span>
 Bramble:AddSound(<span class="hljs-string">&quot;LevelUp&quot;</span>, { Volume = <span class="hljs-number">0.3</span>, Notes = { { <span class="hljs-number">1</span>, <span class="hljs-number">0</span> }, { <span class="hljs-number">1.26</span>, <span class="hljs-number">0.08</span> }, { <span class="hljs-number">1.5</span>, <span class="hljs-number">0.16</span> } } })
@@ -304,13 +312,97 @@ Mark:SetText(<span class="hljs-string">&quot;{name} · {tier}&quot;</span>)
 Mark:SetVisible(<span class="hljs-literal">false</span>)
 Mark:Destroy()
 </code></pre><p>Tokens: <code>{title}</code> <code>{fps}</code> <code>{ping}</code> <code>{time}</code> <code>{name}</code> <code>{tier}</code> <code>{players}</code>.</p>
-12:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","main",null,{"className":"mx-auto flex max-w-6xl gap-12 px-5 pt-10 pb-24","children":[["$","aside",null,{"className":"sticky top-24 hidden max-h-[calc(100dvh-7rem)] w-60 shrink-0 self-start overflow-y-auto pr-2 lg:block","children":["$","$L13",null,{"pages":[{"slug":"","file":"DOCS.md","title":"Documentation","short":"Getting started"},{"slug":"addons","file":"ADDONS.md","title":"Addons","short":"Writing addons"},{"slug":"pro","file":"PRO.md","title":"Bramble Pro","short":"Bramble Pro"}],"current":"pro","headings":[{"id":"loading-pro","text":"Loading Pro"},{"id":"window-options","text":"Window options"},{"id":"themes-and-accents","text":"Themes and accents"},{"id":"appearance","text":"Appearance"},{"id":"sounds","text":"Sounds"},{"id":"icons","text":"Icons"},{"id":"colorpicker","text":"ColorPicker"},{"id":"progress","text":"Progress"},{"id":"configs","text":"Configs"},{"id":"settings-tab","text":"Settings tab"},{"id":"watermark","text":"Watermark"}]}]}],["$","div",null,{"className":"min-w-0 flex-1","children":[["$","div",null,{"className":"mb-8 flex gap-2 overflow-x-auto lg:hidden","children":[["$","$La","",{"href":"/docs/","className":"shrink-0 rounded-lg border px-3 py-1.5 text-sm border-line text-fg-2","children":"Getting started"}],["$","$La","addons",{"href":"/docs/addons/","className":"shrink-0 rounded-lg border px-3 py-1.5 text-sm border-line text-fg-2","children":"Writing addons"}],["$","$La","pro",{"href":"/docs/pro/","className":"shrink-0 rounded-lg border px-3 py-1.5 text-sm border-fg-3 bg-ink-3 text-fg","children":"Bramble Pro"}]]}],["$","$L14",null,{"y":10,"children":["$","article",null,{"className":"prose max-w-3xl","dangerouslySetInnerHTML":{"__html":"$15"}}]}],"$L16","$L17"]}]]}],["$L18"],"$L19"]}],"p":"$@1a","v":null,"s":"$c"}}]]
+<h2 id="ai">AI</h2>
+<p>Pro can talk to an AI model with no setup: it comes with a key for
+<a href="https://groq.com">Groq</a>, which runs the models. Requests go from the player&#39;s executor straight
+to Groq, which needs <code>request</code> (or <code>http_request</code>); most executors have it.</p>
+<p><strong>A whole tab in one line:</strong></p>
+<pre><code class="hljs language-lua">Window:AITab({
+	Title = <span class="hljs-string">&quot;Assistant&quot;</span>,                <span class="hljs-comment">-- tab name</span>
+	Greeting = <span class="hljs-string">&quot;Hi. Ask me about this script.&quot;</span>,
+	System = <span class="hljs-string">&quot;You help players use My Script. Keep answers short.&quot;</span>,
+})
+</code></pre><p>The chat fills the page and follows the window when it&#39;s resized. Pass <code>Height</code> to fix it.</p>
+<p><strong>Or put a chat in any section:</strong></p>
+<pre><code class="hljs language-lua"><span class="hljs-keyword">local</span> Chat = Section:AIChat({
+	Title = <span class="hljs-string">&quot;Ask the AI&quot;</span>,
+	Desc = <span class="hljs-string">&quot;Replies can be wrong.&quot;</span>,
+	Greeting = <span class="hljs-string">&quot;Hi. What can I help with?&quot;</span>,
+	System = <span class="hljs-string">&quot;You are a helpful assistant.&quot;</span>,   <span class="hljs-comment">-- instructions the model follows</span>
+	Placeholder = <span class="hljs-string">&quot;Ask anything…&quot;</span>,
+	Height = <span class="hljs-number">260</span>,                              <span class="hljs-comment">-- height of the message area</span>
+	MaxHistory = <span class="hljs-number">16</span>,                           <span class="hljs-comment">-- messages it remembers</span>
+	Callback = <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">(reply, question)</span></span> <span class="hljs-keyword">end</span>,
+})
+
+Chat:Send(<span class="hljs-string">&quot;How do I hide the menu?&quot;</span>)
+Chat:Push(<span class="hljs-string">&quot;assistant&quot;</span>, <span class="hljs-string">&quot;Something you want shown as a reply&quot;</span>)
+Chat:Clear()
+Chat:SetSystem(<span class="hljs-string">&quot;New instructions&quot;</span>)
+<span class="hljs-keyword">local</span> history = Chat:GetHistory()           <span class="hljs-comment">-- { { role, content }, ... }</span>
+</code></pre><p>Replies type themselves out, and <code>**bold**</code>, <code>`code`</code>, headings and bullet lists show as
+formatting.</p>
+<p><strong>From your own code</strong> (these wait for the reply, so call them inside <code>task.spawn</code> if you don&#39;t
+want your script to pause):</p>
+<pre><code class="hljs language-lua"><span class="hljs-keyword">local</span> reply, err = Bramble.AI:Ask(<span class="hljs-string">&quot;Give me a random pet name.&quot;</span>)
+<span class="hljs-keyword">if</span> reply <span class="hljs-keyword">then</span>
+	<span class="hljs-built_in">print</span>(reply)
+<span class="hljs-keyword">else</span>
+	warn(err)
+<span class="hljs-keyword">end</span>
+
+<span class="hljs-comment">-- With a conversation and options</span>
+<span class="hljs-keyword">local</span> reply = Bramble.AI:Chat({
+	{ role = <span class="hljs-string">&quot;user&quot;</span>, content = <span class="hljs-string">&quot;My name is Sam.&quot;</span> },
+	{ role = <span class="hljs-string">&quot;assistant&quot;</span>, content = <span class="hljs-string">&quot;Hi Sam.&quot;</span> },
+	{ role = <span class="hljs-string">&quot;user&quot;</span>, content = <span class="hljs-string">&quot;What&#x27;s my name?&quot;</span> },
+}, { System = <span class="hljs-string">&quot;Answer in one word.&quot;</span>, Temperature = <span class="hljs-number">0.2</span>, MaxTokens = <span class="hljs-number">50</span> })
+
+<span class="hljs-comment">-- Without waiting</span>
+Bramble.AI:AskAsync(<span class="hljs-string">&quot;Say hi&quot;</span>, <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">(reply, err)</span></span> <span class="hljs-keyword">end</span>)
+</code></pre><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Bramble.AI.Model</code></td>
+<td><code>&quot;openai/gpt-oss-120b&quot;</code></td>
+<td>Change with <code>Bramble.AI:SetModel(name)</code>.</td>
+</tr>
+<tr>
+<td><code>Bramble.AI.Fallbacks</code></td>
+<td><code>gpt-oss-20b</code>, <code>qwen3.8-27b</code></td>
+<td>Used when the model is missing or overloaded.</td>
+</tr>
+<tr>
+<td><code>Bramble.AI.System</code></td>
+<td>short and helpful</td>
+<td>Default instructions for every request.</td>
+</tr>
+<tr>
+<td><code>Bramble.AI.Cooldown</code></td>
+<td><code>1</code></td>
+<td>Seconds between requests from one player.</td>
+</tr>
+<tr>
+<td><code>Bramble.AI.MaxTokens</code></td>
+<td><code>800</code></td>
+<td>Longest reply.</td>
+</tr>
+</tbody></table>
+<p><strong>Your own key.</strong> To use your own Groq account instead (free keys at console.groq.com):</p>
+<pre><code class="hljs language-lua">Bramble.AI:SetKey(<span class="hljs-string">&quot;gsk_...&quot;</span>)
+</code></pre>12:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","main",null,{"className":"mx-auto flex max-w-6xl gap-12 px-5 pt-10 pb-24","children":[["$","aside",null,{"className":"sticky top-24 hidden max-h-[calc(100dvh-7rem)] w-60 shrink-0 self-start overflow-y-auto pr-2 lg:block","children":["$","$L13",null,{"pages":[{"slug":"","file":"DOCS.md","title":"Documentation","short":"Getting started"},{"slug":"addons","file":"ADDONS.md","title":"Addons","short":"Writing addons"},{"slug":"pro","file":"PRO.md","title":"Bramble Pro","short":"Bramble Pro"}],"current":"pro","headings":[{"id":"loading-pro","text":"Loading Pro"},{"id":"window-options","text":"Window options"},{"id":"themes-and-accents","text":"Themes and accents"},{"id":"appearance","text":"Appearance"},{"id":"sounds","text":"Sounds"},{"id":"icons","text":"Icons"},{"id":"colorpicker","text":"ColorPicker"},{"id":"progress","text":"Progress"},{"id":"configs","text":"Configs"},{"id":"settings-tab","text":"Settings tab"},{"id":"watermark","text":"Watermark"},{"id":"ai","text":"AI"}]}]}],["$","div",null,{"className":"min-w-0 flex-1","children":[["$","div",null,{"className":"mb-8 flex gap-2 overflow-x-auto lg:hidden","children":[["$","$La","",{"href":"/docs/","className":"shrink-0 rounded-lg border px-3 py-1.5 text-sm border-line text-fg-2","children":"Getting started"}],["$","$La","addons",{"href":"/docs/addons/","className":"shrink-0 rounded-lg border px-3 py-1.5 text-sm border-line text-fg-2","children":"Writing addons"}],["$","$La","pro",{"href":"/docs/pro/","className":"shrink-0 rounded-lg border px-3 py-1.5 text-sm border-fg-3 bg-ink-3 text-fg","children":"Bramble Pro"}]]}],["$","$L14",null,{"y":10,"children":["$","article",null,{"className":"prose max-w-3xl","dangerouslySetInnerHTML":{"__html":"$15"}}]}],"$L16","$L17"]}]]}],["$L18"],"$L19"]}],"p":"$@1a","v":null,"s":"$c"}}]]
 10:[["children",{"s":{"n":"slug","t":"d","k":"pro","s":[]},"h":131168,"d":{"r":["$","$1","c",{"children":[null,["$","$L7",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}]}]]}],"p":"$@11","v":"$f","s":"$c"},"c":"$Q12"}]]
 d:[["children",{"s":"docs","h":262240,"d":{"r":["$","$1","c",{"children":[null,["$","$L7",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}]}]]}],"p":"$@e","v":"$f","s":"$c"},"c":"$Q10"}]]
-0:{"t":{"t":{"s":"","h":262224,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/43es1dscoyf6v.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/0eyerf03fnfuj.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/00jr5w44c7kwu.js","async":true}],["$","script","script-2",{"src":"/_next/static/chunks/1r61dxmnd301l.js","async":true}],["$","script","script-3",{"src":"/_next/static/chunks/02q5p1isql6gb.js","async":true}]],["$","html",null,{"lang":"en","className":"Ur3q_a_variable iaM1Ya_variable","children":["$","body",null,{"children":[["$","$L6",null,{}],["$","$L7",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}],"notFound":[["$","main",null,{"className":"mx-auto flex min-h-[60dvh] max-w-xl flex-col items-center justify-center px-5 text-center","children":[["$","div",null,{"className":"font-mono text-sm text-berry-2","children":"404"}],["$","h1",null,{"className":"mt-3 text-3xl font-semibold tracking-tight","children":"This page fell off the bush."}],["$","$La",null,{"href":"/","className":"mt-8 rounded-lg border border-line-2 px-4 py-2 text-sm hover:bg-ink-3","children":"Back home"}]]}],[]]}],["$","footer",null,{"className":"border-t border-line","children":["$","div",null,{"className":"mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 text-sm text-fg-3 sm:flex-row sm:items-center","children":[["$","div",null,{"className":"flex items-center gap-2.5","children":[["$","img",null,{"src":"/logo.svg","width":18,"height":18,"alt":"","className":""}],["$","span",null,{"children":["© ",2026," Bramble UI. Not affiliated with Roblox."]}]]}],["$","div",null,{"className":"flex flex-wrap gap-5 sm:ml-auto","children":[["$","$La",null,{"href":"/docs/","className":"hover:text-fg","children":"Docs"}],["$","$La",null,{"href":"/docs/addons/","className":"hover:text-fg","children":"Addons"}],["$","$La",null,{"href":"/docs/pro/","className":"hover:text-fg","children":"Pro"}],["$","$La",null,{"href":"/pro/","className":"hover:text-fg","children":"Pro access"}],["$","a",null,{"href":"https://github.com/Pallockpro/Bramble","target":"_blank","rel":"noreferrer","className":"hover:text-fg","children":"GitHub"}],["$","a",null,{"href":"https://discord.gg/8Bc9jXXEFw","target":"_blank","rel":"noreferrer","className":"hover:text-fg","children":"Discord"}]]}]]}]}]]}]}]]}],"p":"$@b","v":null,"s":"$c"},"c":"$Qd"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1c",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#0e0d0d"}]]}],["$","$L1e",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$1f",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Bramble Pro · Bramble UI"}],["$","meta","1",{"name":"description","content":"A client-side interface library for Roblox in one Luau file. Tabs, sliders, key binds, a key system, themes and addons."}],["$","link","2",{"rel":"icon","href":"/logo.svg"}],["$","$L20","3",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@21","v":null,"s":"$c"}},"u":"$@22","b":"I5tUlK0gVFPS7Xc2WTAl6"}
+0:{"t":{"t":{"s":"","h":262224,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/43es1dscoyf6v.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/2ap04qm6dhc86.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/3vc578rj750g_.js","async":true}],["$","script","script-2",{"src":"/_next/static/chunks/1r61dxmnd301l.js","async":true}],["$","script","script-3",{"src":"/_next/static/chunks/02q5p1isql6gb.js","async":true}]],["$","html",null,{"lang":"en","className":"Ur3q_a_variable iaM1Ya_variable","children":["$","body",null,{"children":[["$","$L6",null,{}],["$","$L7",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}],"notFound":[["$","main",null,{"className":"mx-auto flex min-h-[60dvh] max-w-xl flex-col items-center justify-center px-5 text-center","children":[["$","div",null,{"className":"font-mono text-sm text-berry-2","children":"404"}],["$","h1",null,{"className":"mt-3 text-3xl font-semibold tracking-tight","children":"This page fell off the bush."}],["$","$La",null,{"href":"/","className":"mt-8 rounded-lg border border-line-2 px-4 py-2 text-sm hover:bg-ink-3","children":"Back home"}]]}],[]]}],["$","footer",null,{"className":"border-t border-line","children":["$","div",null,{"className":"mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 text-sm text-fg-3 sm:flex-row sm:items-center","children":[["$","div",null,{"className":"flex items-center gap-2.5","children":[["$","img",null,{"src":"/logo.svg","width":18,"height":18,"alt":"","className":""}],["$","span",null,{"children":["© ",2026," Bramble UI. Not affiliated with Roblox."]}]]}],["$","div",null,{"className":"flex flex-wrap gap-5 sm:ml-auto","children":[["$","$La",null,{"href":"/docs/","className":"hover:text-fg","children":"Docs"}],["$","$La",null,{"href":"/docs/addons/","className":"hover:text-fg","children":"Addons"}],["$","$La",null,{"href":"/docs/pro/","className":"hover:text-fg","children":"Pro"}],["$","$La",null,{"href":"/pro/","className":"hover:text-fg","children":"Pro access"}],["$","a",null,{"href":"https://discord.gg/8Bc9jXXEFw","target":"_blank","rel":"noreferrer","className":"hover:text-fg","children":"Discord"}]]}]]}]}]]}]}]]}],"p":"$@b","v":null,"s":"$c"},"c":"$Qd"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1c",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#0e0d0d"}]]}],["$","$L1e",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$1f",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Bramble Pro · Bramble UI"}],["$","meta","1",{"name":"description","content":"A client-side interface library for Roblox in one Luau file. Tabs, sliders, key binds, a key system, themes and addons."}],["$","link","2",{"rel":"icon","href":"/logo.svg"}],["$","$L20","3",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@21","v":null,"s":"$c"}},"u":"$@22","b":"-ekawxNVVSXdWYZRbrjel"}
 23:I[97367,["$2","$3","$4","$5"],"OutletBoundary"]
 16:["$","div",null,{"className":"mt-16 grid max-w-3xl gap-3 sm:grid-cols-2","children":[["$","$La",null,{"href":"/docs/addons/","className":"rounded-xl border border-line p-4 transition-colors hover:border-line-2 hover:bg-ink-2","children":[["$","div",null,{"className":"text-xs text-fg-3","children":"Previous"}],["$","div",null,{"className":"mt-1 font-medium","children":"Writing addons"}]]}],"$undefined"]}]
-17:["$","p",null,{"className":"mt-10 max-w-3xl text-sm text-fg-3","children":["Something unclear?"," ",["$","a",null,{"className":"underline decoration-line-2 underline-offset-4 hover:text-fg","href":"https://github.com/Pallockpro/Bramble/blob/main/docs/PRO.md","target":"_blank","rel":"noreferrer","children":"Edit this page on GitHub"}],"."]}]
+17:["$","p",null,{"className":"mt-10 max-w-3xl text-sm text-fg-3","children":["Something unclear?"," ",["$","a",null,{"className":"underline decoration-line-2 underline-offset-4 hover:text-fg","href":"https://discord.gg/8Bc9jXXEFw","target":"_blank","rel":"noreferrer","children":"Ask in the Discord"}],"."]}]
 18:["$","script","script-0",{"src":"/_next/static/chunks/36rpoevw21h5_.js","async":true}]
 19:["$","$L23",null,{"children":["$","$1f",null,{"name":"Next.MetadataOutlet","children":"$@24"}]}]
 c:300
