@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { site } from "@/lib/site";
@@ -7,7 +8,8 @@ import Icon from "./Icon";
 
 // Buy and Donate buttons. If the link in lib/site.js is still empty they show a short
 // "opening soon" note instead of going nowhere.
-export default function BuyButton({ kind = "buy", small = false, label, variant }) {
+// toPricing: go to the pricing section first, so people see the price and how paying works.
+export default function BuyButton({ kind = "buy", small = false, label, variant, toPricing = false }) {
 	const url = kind === "donate" ? site.donateUrl : site.buyUrl;
 	const [note, setNote] = useState(false);
 	const text = label || (kind === "donate" ? "Donate" : "Get Pro");
@@ -42,6 +44,13 @@ export default function BuyButton({ kind = "buy", small = false, label, variant 
 		</>
 	);
 
+	if (toPricing) {
+		return (
+			<Link href="/#pricing" className={cls}>
+				{inner}
+			</Link>
+		);
+	}
 	if (url) {
 		return (
 			<a href={url} target="_blank" rel="noreferrer" className={cls}>

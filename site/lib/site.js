@@ -6,12 +6,11 @@ export const site = {
 	repo: "https://github.com/Pallockpro/Bramble",
 	raw: "https://raw.githubusercontent.com/Pallockpro/Bramble/main/src/Bramble.luau",
 
-	// Where the "Buy Pro" and "Donate" buttons go. Paste your store and donation links in here
-	// (Sellix, Ko-fi, Patreon, a Discord ticket channel...). Left empty, the buttons say
-	// "Opening soon" instead of linking anywhere.
-	buyUrl: "",
-	donateUrl: "",
-	discordUrl: "",
+	// Buying Pro and donating both happen through a ticket in the Discord server.
+	// Left empty, a button says "Opening soon" instead of linking anywhere.
+	discordUrl: "https://discord.gg/8Bc9jXXEFw",
+	buyUrl: "https://discord.gg/8Bc9jXXEFw",
+	donateUrl: "https://discord.gg/8Bc9jXXEFw",
 
 	proPrice: "$5",
 	proPriceNote: "one time",

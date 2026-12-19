@@ -61,7 +61,18 @@ export default function Nav() {
 						<Icon name="github" filled size={17} />
 						GitHub
 					</a>
-					<BuyButton small />
+					{site.discordUrl && (
+						<a
+							href={site.discordUrl}
+							target="_blank"
+							rel="noreferrer"
+							className="flex h-9 items-center gap-2 rounded-lg px-3 text-sm text-fg-2 transition-colors hover:bg-ink-3 hover:text-fg"
+						>
+							<Icon name="chat" size={17} />
+							Discord
+						</a>
+					)}
+					<BuyButton small toPricing />
 				</div>
 				<button
 					className="ml-auto flex h-9 w-9 items-center justify-center rounded-lg text-fg-2 hover:bg-ink-3 md:hidden"
@@ -89,8 +100,13 @@ export default function Nav() {
 							<a href={site.repo} target="_blank" rel="noreferrer" className="rounded-lg px-3 py-2.5 text-fg-2 hover:bg-ink-3">
 								GitHub
 							</a>
+							{site.discordUrl && (
+								<a href={site.discordUrl} target="_blank" rel="noreferrer" className="rounded-lg px-3 py-2.5 text-fg-2 hover:bg-ink-3">
+									Discord
+								</a>
+							)}
 							<div className="pt-2">
-								<BuyButton />
+								<BuyButton toPricing />
 							</div>
 						</div>
 					</motion.div>

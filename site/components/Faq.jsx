@@ -22,8 +22,8 @@ const qa = [
 		a: "Yes. The key screen calls a Validate function you write, so any provider works. Return the key's tier and Bramble handles the Free and Premium badge, locked tabs and unlocking.",
 	},
 	{
-		q: "How do I get Pro after paying?",
-		a: "You get the BramblePro.luau file and the Pro docs. Host it somewhere private or inline it into your script. Please don't post the file publicly.",
+		q: "How do I buy Pro?",
+		a: "Join the Discord and open a ticket. Once you've paid, you get BramblePro.luau there, and the Pro docs are on this site. Host the file somewhere private or inline it into your script. Please don't post it publicly.",
 	},
 	{
 		q: "Does it work on mobile?",

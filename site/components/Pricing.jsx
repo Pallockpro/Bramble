@@ -86,11 +86,14 @@ export default function Pricing() {
 							</Item>
 						))}
 					</ul>
-					<div className="relative mt-8 flex flex-col gap-2">
-						<BuyButton label="Buy Bramble Pro" variant="berry" />
-						<Link href="/docs/pro/" className="py-1 text-center text-sm text-fg-3 hover:text-fg">
-							Read the Pro docs
-						</Link>
+					<div className="relative mt-8 flex flex-col gap-3">
+						<BuyButton label="Buy on Discord" variant="berry" />
+						<p className="text-center text-[13px] leading-relaxed text-fg-3">
+							Join the Discord and open a ticket to pay. You get the Pro file in the ticket.{" "}
+							<Link href="/docs/pro/" className="text-fg-2 underline decoration-line-2 underline-offset-4 hover:text-fg">
+								Pro docs
+							</Link>
+						</p>
 					</div>
 				</Reveal>
 			</div>
@@ -101,7 +104,7 @@ export default function Pricing() {
 				</div>
 				<div className="flex-1">
 					<div className="font-medium">Using the free version?</div>
-					<div className="text-sm text-fg-2">A small donation helps pay for the time that goes into it.</div>
+					<div className="text-sm text-fg-2">A small donation helps pay for the time that goes into it. Open a ticket in the Discord to donate.</div>
 				</div>
 				<BuyButton kind="donate" />
 			</Reveal>

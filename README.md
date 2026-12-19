@@ -154,8 +154,9 @@ version run on Pro unchanged.
 - 56 more icons, 11 more sounds and 6 sound packs
 - A draggable watermark with fps, ping and time
 
-See [docs/PRO.md](docs/PRO.md) or the [website](https://pallockpro.github.io/Bramble/#pricing).
-The free version stays free and complete.
+To buy it, join the [Discord](https://discord.gg/8Bc9jXXEFw) and open a ticket. See
+[docs/PRO.md](docs/PRO.md) or the [website](https://pallockpro.github.io/Bramble/#pricing) for
+everything it adds. The free version stays free and complete.
 
 ## Docs
 

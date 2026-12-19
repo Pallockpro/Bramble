@@ -18,8 +18,9 @@ sounds, more icons, two new elements, saved configs and a ready-made settings pa
 
 ## Loading Pro
 
-You get `BramblePro.luau` after buying. Use it exactly like the free file: as a ModuleScript,
-or from your own host with `loadstring`.
+To buy Pro, join the [Discord](https://discord.gg/8Bc9jXXEFw) and open a ticket. Once you've
+paid, you get `BramblePro.luau` in the ticket. Use it exactly like the free file: as a
+ModuleScript, or from your own host with `loadstring`.
 
 ```lua
 local Bramble = loadstring(game:HttpGet("https://your-host/BramblePro.luau"))()

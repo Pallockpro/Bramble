@@ -69,7 +69,7 @@ export default function Hero() {
 					transition={{ duration: 0.7, delay: 0.6, ease: EASE }}
 					className="mt-9 flex flex-wrap items-center justify-center gap-3"
 				>
-					<BuyButton />
+					<BuyButton toPricing />
 					<Link
 						href="/docs/"
 						className="inline-flex h-11 items-center gap-2 rounded-lg border border-line-2 px-5 text-[15px] font-medium transition-all hover:border-fg-3 hover:bg-ink-3 active:scale-[0.97]"
