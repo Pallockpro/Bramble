@@ -1,0 +1,51 @@
+# Builds the website in site/ and publishes it to the gh-pages branch, which GitHub Pages serves
+# at https://pallockpro.github.io/Bramble/. Runs whenever the site or the docs change on main.
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "docs/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # npm install rather than npm ci: the lockfile was made on Windows, and this picks up
+      # the Linux builds of Tailwind's and Next's native packages.
+      - name: Install
+        working-directory: site
+        run: npm install --no-audit --no-fund
+
+      - name: Build
+        working-directory: site
+        env:
+          NEXT_PUBLIC_BASE_PATH: /Bramble
+          NEXT_TELEMETRY_DISABLED: 1
+        run: npm run build
+
+      - name: Publish
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: site/out
+          publish_branch: gh-pages
+          enable_jekyll: false
+          commit_message: "Deploy site"

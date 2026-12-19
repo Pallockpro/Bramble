@@ -1,0 +1,315 @@
+@import "tailwindcss";
+
+@theme {
+	--color-ink: #0e0d0d;
+	--color-ink-2: #141313;
+	--color-ink-3: #1b1a19;
+	--color-line: #262423;
+	--color-line-2: #34312f;
+	--color-fg: #eeeae3;
+	--color-fg-2: #aaa399;
+	--color-fg-3: #78726a;
+	--color-berry: #c45288;
+	--color-berry-2: #d4699b;
+	--font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+	--font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html {
+	background: var(--color-ink);
+	color: var(--color-fg);
+	scroll-behavior: smooth;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+body {
+	font-family: var(--font-sans);
+	min-height: 100dvh;
+}
+
+/* ---------- Scrollbars: page (vertical) and code, tables, previews (horizontal) ---------- */
+/* Chromium, Edge and Safari: a slim pill that brightens on hover and turns berry while dragged */
+::-webkit-scrollbar {
+	width: 11px;
+	height: 9px;
+}
+::-webkit-scrollbar-track {
+	background: transparent;
+}
+::-webkit-scrollbar-thumb {
+	background-color: rgb(255 255 255 / 0.12);
+	border: 3px solid transparent;
+	border-radius: 99px;
+	background-clip: padding-box;
+	min-height: 40px;
+}
+::-webkit-scrollbar-thumb:hover {
+	background-color: rgb(255 255 255 / 0.24);
+}
+::-webkit-scrollbar-thumb:active {
+	background-color: rgb(196 82 136 / 0.85);
+}
+::-webkit-scrollbar-corner {
+	background: transparent;
+}
+/* Horizontal bars inside panels sit a little thinner */
+.scroll-thin::-webkit-scrollbar,
+.prose pre::-webkit-scrollbar,
+.prose table::-webkit-scrollbar {
+	height: 8px;
+}
+.scroll-thin::-webkit-scrollbar-thumb,
+.prose pre::-webkit-scrollbar-thumb,
+.prose table::-webkit-scrollbar-thumb {
+	border-width: 2px;
+}
+/* Inside the window preview the bar takes the preview's own colours, like the Roblox version */
+.w-root ::-webkit-scrollbar {
+	width: 8px;
+	height: 8px;
+}
+.w-root ::-webkit-scrollbar-thumb {
+	background-color: var(--w-stroke-strong);
+	border-width: 2px;
+}
+.w-root ::-webkit-scrollbar-thumb:hover {
+	background-color: var(--w-muted);
+}
+.w-root ::-webkit-scrollbar-thumb:active {
+	background-color: var(--w-accent);
+}
+/* Firefox has no pseudo-elements, so it gets the same colours through the standard properties */
+@supports not selector(::-webkit-scrollbar) {
+	html {
+		scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+	}
+	.scroll-thin,
+	.prose pre,
+	.prose table {
+		scrollbar-width: thin;
+		scrollbar-color: rgb(255 255 255 / 0.16) transparent;
+	}
+	.w-root * {
+		scrollbar-width: thin;
+		scrollbar-color: var(--w-stroke-strong) transparent;
+	}
+}
+
+::selection {
+	background: rgb(196 82 136 / 0.35);
+}
+
+/* Dot grid, fading out toward the bottom of the first screen */
+.dots {
+	background-image: radial-gradient(rgb(255 255 255 / 0.075) 1px, transparent 1px);
+	background-size: 22px 22px;
+	mask-image: linear-gradient(to bottom, black 0%, black 55%, transparent 100%);
+}
+
+.glow {
+	background: radial-gradient(60% 50% at 50% 0%, rgb(196 82 136 / 0.16), transparent 70%);
+}
+
+/* ---------- The preview window (mirrors the Luau library) ---------- */
+.w-root,
+.w-root * {
+	transition-property: background-color, border-color, color, fill, stroke;
+	transition-duration: 0.45s;
+	transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Code ---------- */
+
+.code {
+	font-family: var(--font-mono);
+	font-size: 12.5px;
+	line-height: 1.7;
+	tab-size: 4;
+}
+.hljs-keyword,
+.hljs-built_in.hljs-keyword {
+	color: #d4699b;
+}
+.hljs-string {
+	color: #e7b07a;
+}
+.hljs-number,
+.hljs-literal {
+	color: #7fb6e0;
+}
+.hljs-comment {
+	color: #6f6a63;
+	font-style: italic;
+}
+.hljs-title,
+.hljs-title.function_ {
+	color: #e9e3d8;
+}
+.hljs-built_in {
+	color: #9fc58a;
+}
+.hljs-attr,
+.hljs-property {
+	color: #c9b8e8;
+}
+.hljs-punctuation,
+.hljs-operator {
+	color: #a49d93;
+}
+
+/* ---------- Docs ---------- */
+.prose {
+	color: var(--color-fg-2);
+	font-size: 15.5px;
+	line-height: 1.75;
+}
+.prose > :first-child {
+	margin-top: 0;
+}
+.prose h1 {
+	color: var(--color-fg);
+	font-size: 2.25rem;
+	line-height: 1.15;
+	font-weight: 650;
+	letter-spacing: -0.03em;
+	margin: 0 0 1.25rem;
+}
+.prose h2 {
+	color: var(--color-fg);
+	font-size: 1.45rem;
+	font-weight: 620;
+	letter-spacing: -0.02em;
+	margin: 3.25rem 0 1rem;
+	padding-top: 1.5rem;
+	border-top: 1px solid var(--color-line);
+	scroll-margin-top: 90px;
+}
+.prose h3 {
+	color: var(--color-fg);
+	font-size: 1.1rem;
+	font-weight: 600;
+	margin: 2.25rem 0 0.75rem;
+	scroll-margin-top: 90px;
+}
+.prose h4 {
+	color: var(--color-fg);
+	font-weight: 600;
+	margin: 1.75rem 0 0.5rem;
+	scroll-margin-top: 90px;
+}
+.prose p,
+.prose ul,
+.prose ol,
+.prose table,
+.prose pre,
+.prose blockquote {
+	margin: 1rem 0;
+}
+.prose ul {
+	list-style: none;
+	padding-left: 1.1rem;
+}
+.prose ul > li {
+	position: relative;
+	margin: 0.35rem 0;
+}
+.prose ul > li::before {
+	content: "";
+	position: absolute;
+	left: -1rem;
+	top: 0.75em;
+	width: 5px;
+	height: 5px;
+	border-radius: 9px;
+	background: var(--color-berry);
+}
+.prose ol {
+	list-style: decimal;
+	padding-left: 1.4rem;
+}
+.prose ol > li {
+	margin: 0.35rem 0;
+}
+.prose strong {
+	color: var(--color-fg);
+	font-weight: 600;
+}
+.prose a {
+	color: var(--color-fg);
+	text-decoration: underline;
+	text-decoration-color: rgb(196 82 136 / 0.6);
+	text-underline-offset: 3px;
+}
+.prose a:hover {
+	text-decoration-color: var(--color-berry);
+}
+.prose :not(pre) > code {
+	font-family: var(--font-mono);
+	font-size: 0.86em;
+	color: var(--color-fg);
+	background: var(--color-ink-3);
+	border: 1px solid var(--color-line);
+	border-radius: 6px;
+	padding: 0.1em 0.4em;
+}
+.prose pre {
+	font-size: 13px;
+	line-height: 1.7;
+	background: var(--color-ink-2);
+	border: 1px solid var(--color-line);
+	border-radius: 12px;
+	padding: 1rem 1.2rem;
+	overflow-x: auto;
+}
+.prose pre code {
+	font-family: var(--font-mono);
+	font-size: 13px;
+	line-height: 1.7;
+	color: #d9d3c9;
+}
+.prose table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 14px;
+	display: block;
+	overflow-x: auto;
+}
+.prose th {
+	text-align: left;
+	color: var(--color-fg);
+	font-weight: 600;
+	border-bottom: 1px solid var(--color-line-2);
+	padding: 0.55rem 0.9rem 0.55rem 0;
+	white-space: nowrap;
+}
+.prose td {
+	border-bottom: 1px solid var(--color-line);
+	padding: 0.55rem 0.9rem 0.55rem 0;
+	vertical-align: top;
+}
+.prose blockquote {
+	border-left: 2px solid var(--color-berry);
+	padding-left: 1rem;
+	color: var(--color-fg-2);
+}
+.prose hr + h2 {
+	border-top: 0;
+	padding-top: 0;
+	margin-top: 0;
+}
+.prose hr {
+	border: 0;
+	border-top: 1px solid var(--color-line);
+	margin: 2.5rem 0;
+}
+.prose img {
+	border-radius: 12px;
+	border: 1px solid var(--color-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+}

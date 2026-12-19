@@ -8,6 +8,12 @@
 </p>
 
 <p align="center">
+  <a href="https://pallockpro.github.io/Bramble/"><b>Website</b></a> ·
+  <a href="https://pallockpro.github.io/Bramble/docs/"><b>Docs</b></a> ·
+  <a href="https://pallockpro.github.io/Bramble/#pricing"><b>Bramble Pro</b></a>
+</p>
+
+<p align="center">
   <img src="media/welcome.gif" alt="Bramble welcome screen" width="720">
 </p>
 
@@ -136,10 +142,28 @@ Window:Use(loadstring(game:HttpGet(
 
 To write your own, read [docs/ADDONS.md](docs/ADDONS.md).
 
+## Bramble Pro
+
+Pro is the paid edition: the same file and API, with more on top. Scripts written for the free
+version run on Pro unchanged.
+
+- Eight more themes (Midnight, Mocha, Forest, Ocean, Plum, OLED, Paper, Frost) and six more accents
+- ColorPicker and Progress elements
+- Saved configs with load on start, and a ready-made Settings tab in one line
+- Fonts, corner roundness, transparency and interface size
+- 56 more icons, 11 more sounds and 6 sound packs
+- A draggable watermark with fps, ping and time
+
+See [docs/PRO.md](docs/PRO.md) or the [website](https://pallockpro.github.io/Bramble/#pricing).
+The free version stays free and complete.
+
 ## Docs
+
+The docs are also on the [website](https://pallockpro.github.io/Bramble/docs/).
 
 - [docs/DOCS.md](docs/DOCS.md): every window option, element, method, theme token and icon name
 - [docs/ADDONS.md](docs/ADDONS.md): writing tabs, elements, icons and themes as addons
+- [docs/PRO.md](docs/PRO.md): everything Bramble Pro adds
 
 ## Repo layout
 
@@ -148,6 +172,7 @@ src/Bramble.luau            the library
 addons/                     optional addons
 examples/                   demo LocalScript
 docs/                       documentation
+site/                       the website (Next.js, deployed to GitHub Pages)
 logo/                       logo (SVG, PNG) and banner
 assets/sounds/              UI sounds as .ogg, if you'd rather upload your own
 media/                      screenshots, GIF and demo video
