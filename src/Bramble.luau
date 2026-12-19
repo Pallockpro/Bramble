@@ -859,12 +859,28 @@ local function shadowTarget(i)
 	return 1 - (1 - SHADOW[i][2]) * State.Theme.ShadowStrength
 end
 
-local function playerGui()
+-- Where windows go. Executors (Potassium and others) provide gethui(), a container the game's own
+-- scripts can't see or clear; anywhere else it's the player's PlayerGui.
+local function guiParent()
+	local ok, hui = pcall(function()
+		return gethui and gethui()
+	end)
+	if ok and typeof(hui) == "Instance" then
+		return hui
+	end
 	local lp = Players.LocalPlayer
 	if lp then
 		return lp:WaitForChild("PlayerGui")
 	end
 	return game:GetService("StarterGui")
+end
+
+-- A table shared by every script the executor runs (getgenv), or _G elsewhere.
+local function sharedStore()
+	local ok, env = pcall(function()
+		return getgenv and getgenv()
+	end)
+	return (ok and type(env) == "table") and env or _G
 end
 
 --------------------------------------------------------------------------------
@@ -1081,8 +1097,25 @@ function Bramble:CreateWindow(config)
 	})
 	self:_theme(self.DialogLayer, { BackgroundColor3 = "Overlay" })
 
-	gui.Parent = config.Parent or playerGui()
+	gui.Parent = config.Parent or guiParent()
 	table.insert(Bramble.Windows, self)
+
+	-- Running the same script again (common in executors) replaces its old window instead of
+	-- leaving two on screen. Windows are matched by title, across runs, through the shared table.
+	if config.ReplaceOld ~= false then
+		local store = sharedStore()
+		local open = rawget(store, "BrambleOpenWindows")
+		if type(open) ~= "table" then
+			open = {}
+			store.BrambleOpenWindows = open
+		end
+		local key = tostring(config.Title or "Bramble")
+		local old = open[key]
+		if old and old ~= self and not old.Destroyed and type(old.Destroy) == "function" then
+			pcall(old.Destroy, old)
+		end
+		open[key] = self
+	end
 
 	-- Position, scale, smoothing ---------------------------------------------
 	local function viewport()
@@ -4967,7 +5000,18 @@ function Window:_keyScreen(reprompt, done)
 	if getBtn then
 		getBtn.Activated:Connect(function()
 			self.Sound:Play("Click")
-			if linkBox then
+			-- Executors can write to the clipboard, so the link is copied for the player.
+			local copied = false
+			if ks.GetKeyLink then
+				local clip = (type(setclipboard) == "function" and setclipboard)
+					or (type(toclipboard) == "function" and toclipboard)
+				if clip then
+					copied = pcall(clip, ks.GetKeyLink)
+				end
+			end
+			if copied then
+				setStatus("Key link copied. Open it in your browser, then paste your key above.", "SubText")
+			elseif linkBox then
 				if not linkBox.Visible then
 					-- Opens downwards instead of popping in.
 					linkBox.Visible = true
@@ -5001,7 +5045,7 @@ local function toastGui()
 		return Toasts.Gui
 	end
 	local w = Bramble.Windows[#Bramble.Windows]
-	local parent = (w and w.Gui.Parent) or playerGui()
+	local parent = (w and w.Gui.Parent) or guiParent()
 	Toasts.Gui = create("ScreenGui", {
 		Name = "BrambleToasts",
 		ResetOnSpawn = false,

@@ -30,12 +30,8 @@ return MyAddon
 Loading it:
 
 ```lua
--- from a ModuleScript
-local result = Window:Use(game.ReplicatedStorage.BrambleAddons.MyAddon, { Title = "Extras" })
-
--- or from a URL
 local MyAddon = loadstring(game:HttpGet("https://raw.githubusercontent.com/you/repo/main/MyAddon.luau"))()
-Window:Use(MyAddon, { Title = "Extras" })
+local result = Window:Use(MyAddon, { Title = "Extras" })
 ```
 
 If `Init` errors, Bramble prints a warning with the traceback and keeps running. Your addon

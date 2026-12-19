@@ -1,7 +1,7 @@
 # Bramble UI — Documentation
 
 Bramble is a single-file Luau UI library for Roblox. Everything runs on the client: one
-ModuleScript (or one `loadstring`), no image assets, no server code. Icons are drawn from
+`loadstring`, no image assets, no server code. Icons are drawn from
 frames, the font is Builder Sans, and the sounds use the built-in Roblox UI click.
 
 - [Loading Bramble](#loading-bramble)
@@ -27,7 +27,7 @@ Writing your own tabs or elements? See [ADDONS.md](ADDONS.md).
 
 ## Loading Bramble
 
-**With loadstring (executors).** Put this line at the top of your script and run the script:
+Put this line at the top of your script and run the script in your executor:
 
 ```lua
 local Bramble = loadstring(game:HttpGet("https://bramble.thyanime.me/bramble.luau"))()
@@ -46,21 +46,7 @@ Main:Section("Player"):Toggle({ Title = "Auto sprint", Callback = function(on) e
 Everything runs on the client; nothing is installed or saved. **Bramble Pro** launches the same
 way, with a second line for your key: see [Loading Pro](PRO.md#loading-pro).
 
-**As a ModuleScript (Studio).** Put `src/Bramble.luau` in `ReplicatedStorage` as a ModuleScript
-named `Bramble`, then from a LocalScript:
-
-```lua
-local Bramble = require(game.ReplicatedStorage.Bramble)
-```
-
-The website always serves the latest release. If you want a version that never changes under
-you, load it from GitHub with a commit SHA in place of `main`:
-
-```lua
-local Bramble = loadstring(game:HttpGet(
-	"https://raw.githubusercontent.com/Pallockpro/Bramble/main/src/Bramble.luau"
-))()
-```
+The website always serves the latest release.
 
 Addons load the same way. Each addon file returns a table, so you can pass the result straight
 to `Window:Use`:

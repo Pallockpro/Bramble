@@ -2,7 +2,7 @@ import Reveal from "./Reveal";
 import Icon from "./Icon";
 
 const items = [
-	{ icon: "file", title: "One file", text: "No assets, no setup. A ModuleScript or one loadstring." },
+	{ icon: "file", title: "One file", text: "No assets, no setup. One loadstring." },
 	{ icon: "move", title: "Move and resize", text: "Drag the title bar, pull the corner. It remembers where you left it." },
 	{ icon: "pill", title: "Minimize to a pill", text: "The window folds into a pill at the top and grows back out." },
 	{ icon: "loader", title: "Skeleton loading", text: "Tabs can build on first open, with shimmer rows while they load." },

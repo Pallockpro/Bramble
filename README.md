@@ -20,7 +20,7 @@
 ## Features
 
 - **One file, no assets.** Icons are drawn from frames, the font is Builder Sans, and sounds use
-  the built-in Roblox UI click. Drop it in as a ModuleScript or load it with `loadstring`.
+  the built-in Roblox UI click. It loads with one `loadstring`.
 - **Window you can move and size.** Drag by the title bar, resize from the corner. It scales
   down on small screens and remembers where you put it.
 - **Tabs with sidebar sections**, a sliding selection indicator, and your avatar, display name
@@ -50,18 +50,11 @@
 
 ## Quick start
 
-**Option 1: loadstring (executors).** Put this at the top of your script. It downloads the
-library from the website, runs it, and gives you `Bramble`:
+Put this at the top of your script and run it in your executor. It downloads the library from
+the website, runs it, and gives you `Bramble`:
 
 ```lua
 local Bramble = loadstring(game:HttpGet("https://bramble.thyanime.me/bramble.luau"))()
-```
-
-**Option 2: ModuleScript (Studio).** Copy [`src/Bramble.luau`](src/Bramble.luau) into a
-ModuleScript named `Bramble` in `ReplicatedStorage`, then in a LocalScript:
-
-```lua
-local Bramble = require(game.ReplicatedStorage.Bramble)
 ```
 
 Then build a window:
