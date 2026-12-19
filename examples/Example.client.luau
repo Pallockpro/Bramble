@@ -29,6 +29,15 @@ local Window = Bramble:CreateWindow({
 	},
 })
 
+-- Optional addons: put addon ModuleScripts in a Folder named "BrambleAddons"
+-- in ReplicatedStorage and they're loaded here.
+local addonFolder = ReplicatedStorage:FindFirstChild("BrambleAddons")
+local function useAddon(name, options)
+	local module = addonFolder and addonFolder:FindFirstChild(name)
+	return module and Window:Use(module, options)
+end
+useAddon("Swatches")
+
 --------------------------------------------------------------------------------
 Window:Section("Game")
 
@@ -187,15 +196,29 @@ Look:Dropdown({
 		Bramble:SetTheme(name)
 	end,
 })
-Look:Dropdown({
-	Title = "Accent colour",
-	Icon = "palette",
-	Values = { "Bramble", "Apricot", "Moss", "Tide", "Bone" },
-	Default = "Bramble",
-	Callback = function(name)
-		Bramble:SetAccent(name)
-	end,
-})
+if Look.Swatches then
+	-- Provided by the Swatches addon.
+	local A = Bramble.Accents
+	Look:Swatches({
+		Title = "Accent colour",
+		Icon = "palette",
+		Colors = { A.Bramble, A.Apricot, A.Moss, A.Tide, A.Bone },
+		Default = A.Bramble,
+		Callback = function(color)
+			Bramble:SetAccent(color)
+		end,
+	})
+else
+	Look:Dropdown({
+		Title = "Accent colour",
+		Icon = "palette",
+		Values = { "Bramble", "Apricot", "Moss", "Tide", "Bone" },
+		Default = "Bramble",
+		Callback = function(name)
+			Bramble:SetAccent(name)
+		end,
+	})
+end
 
 local Audio = Settings:Section("Sound")
 Audio:Toggle({
@@ -260,6 +283,8 @@ Menu:Button({
 		})
 	end,
 })
+
+useAddon("Stats")
 
 local About = Window:Tab({ Title = "About", Icon = "info" })
 About:Section("Bramble UI")

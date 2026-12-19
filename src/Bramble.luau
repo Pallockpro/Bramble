@@ -1085,7 +1085,13 @@ function Bramble:CreateWindow(config)
 	self:_rescale()
 	self:_conn(gui:GetPropertyChangedSignal("AbsoluteSize"), function()
 		self:_rescale()
-		self._target = self:_clamp(self._target)
+		if self._moved then
+			self._target = self:_clamp(self._target)
+		else
+			self._target = viewport() / 2
+			self._pos = self._target
+			holder.Position = UDim2.fromOffset(math.floor(self._pos.X + 0.5), math.floor(self._pos.Y + 0.5))
+		end
 	end)
 
 	self:_conn(Stepped, function(dt)
@@ -1254,6 +1260,7 @@ function Window:_buildTitleBar()
 	self:_conn(UserInputService.InputChanged, function(input)
 		if dragInput and isMove(input) and (input.UserInputType ~= Enum.UserInputType.Touch or input == dragInput) then
 			local d = input.Position - dragStart
+			self._moved = true
 			self._target = self:_clamp(startPos + Vector2.new(d.X, d.Y))
 		end
 	end)
@@ -1365,12 +1372,16 @@ function Window:_buildProfile(nav, height)
 		ImageTransparency = 1,
 		Parent = avatar,
 	}, { corner(FULL) })
+	-- Roblox skips fetching images that are fully transparent, so preload the
+	-- headshot explicitly and fade it in once it arrives.
 	task.spawn(function()
-		local t0 = os.clock()
-		while img.Parent and not img.IsLoaded and os.clock() - t0 < 15 do
-			task.wait(0.1)
-		end
-		if img.Parent and img.IsLoaded then
+		local ok = false
+		pcall(function()
+			game:GetService("ContentProvider"):PreloadAsync({ img }, function(_, status)
+				ok = status == Enum.AssetFetchStatus.Success
+			end)
+		end)
+		if img.Parent and ok then
 			tween(img, { ImageTransparency = 0 }, 0.45)
 			tween(initials, { TextTransparency = 1 }, 0.3)
 		end
@@ -1545,6 +1556,7 @@ function Window:_buildGrip()
 		self.Size = newSize
 		self.Holder.Size = UDim2.fromOffset(newSize.X, newSize.Y)
 		local pos = startPos + (newSize - startSize) * scale / 2
+		self._moved = true
 		self._target, self._pos = pos, pos
 		self.Holder.Position = UDim2.fromOffset(math.floor(pos.X + 0.5), math.floor(pos.Y + 0.5))
 	end)
@@ -1646,6 +1658,9 @@ function Window:SetVisible(visible)
 	self._animatingScale = true
 	if visible then
 		self.Sound:Play("Open")
+		if not self._moved then
+			self._target = self._viewport() / 2
+		end
 		holder.Visible = true
 		scale.Scale = self.BaseScale * 0.955
 		body.GroupTransparency = 1
@@ -3233,6 +3248,111 @@ for name, fn in Elements do
 end
 
 --------------------------------------------------------------------------------
+-- Addons
+-- An addon is a ModuleScript returning { Name, Init = function(window, options, Bramble) }.
+-- It can add tabs, register new element types, icons and themes. See docs/ADDONS.md.
+--------------------------------------------------------------------------------
+
+-- Public names for the window helpers addons need.
+Window.Paint = Window._paint -- window:Paint(function(t) ... end): runs now and on every theme/accent change
+Window.Bind = Window._theme -- window:Bind(instance, { BackgroundColor3 = "Surface" })
+Window.Connect = Window._conn -- window:Connect(signal, fn): disconnected when the window is destroyed
+Window.Animate = Window._animate -- window:Animate(key, function(dt) return done end)
+
+-- Building blocks, so addon elements look and behave like the built-in ones.
+Bramble.Kit = {
+	create = create,
+	corner = corner,
+	stroke = stroke,
+	pad = pad,
+	list = list,
+	label = label,
+	tween = tween,
+	onDone = onDone,
+	glyph = glyph,
+	color = C,
+	fonts = Fonts,
+	safeCall = safeCall,
+	isPress = isPress,
+	isMove = isMove,
+	keyName = keyName,
+	-- kit.row(section, cfg, { Interactive = bool }) -> { Row, Main, Stack, Title, Desc, Hit?, OnHover?, OnPress? }
+	row = function(section, cfg, opts)
+		return section:_row(cfg or {}, opts)
+	end,
+	-- kit.element(section, row, cfg) -> element with SetTitle / SetDesc / SetVisible / Destroy and Flag support
+	element = element,
+}
+
+Bramble.Addons = {}
+Bramble.Elements = Elements
+
+local RESERVED = { Section = true, Space = true, Select = true, _group = true, _next = true, _row = true, _reflow = true }
+
+-- Register a new element type: every Tab and Section gains a method with this name.
+function Bramble:Element(name, build)
+	assert(type(name) == "string" and type(build) == "function", "Bramble:Element(name, build) expects a string and a function")
+	assert(not RESERVED[name], "'" .. name .. "' is reserved")
+	local method = function(container, cfg)
+		cfg = cfg or {}
+		local section = container:_group()
+		local el = build(section, cfg, Bramble.Kit)
+		if type(el) == "table" and cfg.Flag and not section.Window.Flags[cfg.Flag] then
+			section.Window.Flags[cfg.Flag] = el
+		end
+		return el
+	end
+	Elements[name] = method
+	Tab[name] = method
+	Section[name] = method
+	return method
+end
+
+-- Register an icon drawn on the 24-unit grid (see Glyphs above for the primitive format).
+function Bramble:Icon(name, primitives)
+	Glyphs[name] = primitives
+end
+
+-- Register a theme. Missing tokens are taken from `tokens.Inherit` (default "Dark").
+function Bramble:Theme(name, tokens)
+	local theme = table.clone(Themes[tokens.Inherit or "Dark"] or Themes.Dark)
+	for k, v in tokens do
+		if k ~= "Inherit" then
+			theme[k] = v
+		end
+	end
+	Themes[name] = theme
+	return theme
+end
+
+-- Load an addon into this window. `addon` is a table or a ModuleScript that returns one.
+function Window:Use(addon, options)
+	if typeof(addon) == "Instance" then
+		addon = require(addon)
+	end
+	if type(addon) ~= "table" or type(addon.Init) ~= "function" then
+		warn("[Bramble] Window:Use expects a table with an Init function")
+		return nil
+	end
+	local name = addon.Name or ("Addon" .. tostring(#Bramble.Addons + 1))
+	self.Addons = self.Addons or {}
+	if self.Addons[name] ~= nil then
+		return self.Addons[name]
+	end
+	if not Bramble.Addons[name] then
+		Bramble.Addons[name] = addon
+		table.insert(Bramble.Addons, addon)
+	end
+	local ok, result = xpcall(addon.Init, debug.traceback, self, options or {}, Bramble)
+	if not ok then
+		warn("[Bramble] addon '" .. name .. "' failed to load: " .. tostring(result))
+		return nil
+	end
+	self.Addons[name] = result == nil and true or result
+	return result
+end
+
+--------------------------------------------------------------------------------
 -- Dialog
 --------------------------------------------------------------------------------
 
@@ -3381,11 +3501,10 @@ function Window:Dialog(cfg)
 			FontFace = Fonts.Medium,
 			TextSize = 14,
 			Size = UDim2.fromOffset(0, 34),
-			AutomaticSize = Enum.AutomaticSize.X,
 			BorderSizePixel = 0,
 			LayoutOrder = i,
 			Parent = row,
-		}, { corner(5), pad(18, 18, 0, 0), create("UISizeConstraint", { MinSize = Vector2.new(84, 34) }) })
+		}, { corner(5), create("UIFlexItem", { FlexMode = Enum.UIFlexMode.Fill }) })
 		local base, hoverC, fg
 		if style == "Primary" then
 			base, hoverC, fg = C("Accent"), C("AccentHover"), C("OnAccent")
@@ -3463,7 +3582,7 @@ local function layoutToasts()
 		if t.Shown then
 			tween(t.Slot, { Position = UDim2.new(1, -20, 1, y) }, 0.34)
 		end
-		y -= t.Slot.AbsoluteSize.Y + 10
+		y -= t.Card.AbsoluteSize.Y + 10
 	end
 end
 
@@ -3586,6 +3705,7 @@ function Bramble:Notify(cfg)
 
 	local toast = {
 		Slot = slot,
+		Card = card,
 		Bar = bar,
 		Duration = cfg.Duration or 5,
 		Left = cfg.Duration or 5,
@@ -3784,27 +3904,8 @@ function Window:_welcome(cfg, done)
 			}),
 		})
 	end
-	local scrim = create("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(640, 330),
-		BackgroundColor3 = bg,
-		BackgroundTransparency = 0.25,
-		BorderSizePixel = 0,
-		ZIndex = 11,
-		Parent = root,
-	}, {
-		corner(FULL),
-		create("UIGradient", {
-			Transparency = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 1),
-				NumberSequenceKeypoint.new(0.5, 0),
-				NumberSequenceKeypoint.new(1, 1),
-			}),
-		}),
-	})
-
 	local center = create("Frame", {
+		Name = "Content",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromOffset(560, 0),
@@ -3850,6 +3951,7 @@ function Window:_welcome(cfg, done)
 	create("Frame", { Size = UDim2.fromOffset(1, 8), BackgroundTransparency = 1, LayoutOrder = 4, Parent = center })
 
 	local button = create("TextButton", {
+		Name = "GetStarted",
 		Text = cfg.ButtonText or "Get started",
 		AutoButtonColor = false,
 		FontFace = Fonts.SemiBold,
