@@ -27,23 +27,34 @@ Writing your own tabs or elements? See [ADDONS.md](ADDONS.md).
 
 ## Loading Bramble
 
-**As a ModuleScript.** Put `src/Bramble.luau` in `ReplicatedStorage` as a ModuleScript named
-`Bramble`, then from a LocalScript:
-
-```lua
-local Bramble = require(game.ReplicatedStorage.Bramble)
-```
-
-**With loadstring.** The file is self-contained (no `script` or `require` references), so it
-can be fetched and run directly wherever `loadstring` and an HTTP getter are available. The
-website serves the latest release:
+**With loadstring (executors).** Put this line at the top of your script and run the script:
 
 ```lua
 local Bramble = loadstring(game:HttpGet("https://bramble.thyanime.me/bramble.luau"))()
 ```
 
-If you want a version that never changes under you, load it from GitHub with a commit SHA in
-place of `main`:
+`game:HttpGet` downloads the library from the website, `loadstring` turns the text into a
+function, and the `()` at the end runs it. What comes back is `Bramble`, which you build
+windows from:
+
+```lua
+local Window = Bramble:CreateWindow({ Title = "My Script" })
+local Main = Window:Tab({ Title = "Main", Icon = "home" })
+Main:Section("Player"):Toggle({ Title = "Auto sprint", Callback = function(on) end })
+```
+
+Everything runs on the client; nothing is installed or saved. **Bramble Pro** launches the same
+way, with a second line for your key: see [Loading Pro](PRO.md#loading-pro).
+
+**As a ModuleScript (Studio).** Put `src/Bramble.luau` in `ReplicatedStorage` as a ModuleScript
+named `Bramble`, then from a LocalScript:
+
+```lua
+local Bramble = require(game.ReplicatedStorage.Bramble)
+```
+
+The website always serves the latest release. If you want a version that never changes under
+you, load it from GitHub with a commit SHA in place of `main`:
 
 ```lua
 local Bramble = loadstring(game:HttpGet(

@@ -9,11 +9,11 @@ import { asset, site } from "@/lib/site";
 const EASE = [0.22, 1, 0.36, 1];
 const STORE = "bramble-pro-key";
 
-// The Pro file is shipped encrypted (public/pro/bundle.json). The key the buyer types is the only
-// way to decrypt it, so neither the key nor the file is ever readable in the site's source.
+// public/pro/bundle.json is a key check: the version and build date, encrypted with the key.
+// It holds no Pro source. A wrong key fails AES-GCM's check, so the page never needs the key itself.
 const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
-async function unlock(key) {
+async function checkKey(key) {
 	if (!globalThis.crypto?.subtle) throw new Error("insecure");
 	const bundle = await fetch(asset("/pro/bundle.json"), { cache: "no-store" }).then((r) => {
 		if (!r.ok) throw new Error("missing");
@@ -44,24 +44,44 @@ async function unlock(key) {
 
 const MESSAGES = {
 	wrong: "That key didn't work. Check it against your Discord ticket.",
-	insecure: "This page needs a secure (https) connection to unlock. Try the https:// address.",
-	missing: "Couldn't load the Pro bundle. Try again in a minute.",
+	insecure: "This page needs a secure (https) connection to check keys. Try the https:// address.",
+	missing: "Couldn't reach the key check. Try again in a minute.",
 };
 
-// The setup code is highlighted at build time with a YOUR-KEY placeholder; show the buyer's own key.
+// Code is highlighted at build time with a YOUR-KEY placeholder; show the buyer's own key.
 const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const withKey = (html, key) => (key ? html.replaceAll("YOUR-KEY", escapeHtml(key)) : html);
+const withKey = (text, key, html) => (key ? text.replaceAll("YOUR-KEY", html ? escapeHtml(key) : key) : text);
 
-function download(text) {
-	const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
-	const a = document.createElement("a");
-	a.href = url;
-	a.download = "BramblePro.luau";
-	a.click();
-	setTimeout(() => URL.revokeObjectURL(url), 1000);
+function Code({ code, html, keyValue, title, label }) {
+	return (
+		<div className="overflow-hidden rounded-xl border border-line bg-ink-2">
+			<div className="flex items-center justify-between border-b border-line py-1.5 pr-1.5 pl-4">
+				<span className="font-mono text-xs text-fg-3">{title}</span>
+				<CopyButton text={withKey(code, keyValue, false)} label={label} />
+			</div>
+			<pre className="code scroll-thin overflow-x-auto p-4 text-[#d9d3c9]">
+				<code dangerouslySetInnerHTML={{ __html: withKey(html, keyValue, true) }} />
+			</pre>
+		</div>
+	);
 }
 
-export default function ProUnlock({ docsHtml, quickstart }) {
+const C = ({ children }) => <code className="font-mono text-[13.5px] text-fg">{children}</code>;
+const LAUNCH = [
+	<>
+		<span className="text-fg">Line 1</span> downloads the Pro loader from bramble.thyanime.me.
+	</>,
+	<>
+		<span className="text-fg">Line 2</span> gives it your key. The loader downloads the encrypted Pro build and checks the
+		key. A wrong key stops the script here with &quot;that key didn&apos;t work&quot;.
+	</>,
+	<>
+		<span className="text-fg">The right key</span> unlocks Pro in memory and returns it as <C>Bramble</C>, the same object
+		the free version gives you. Nothing is saved to the player&apos;s device.
+	</>,
+];
+
+export default function ProUnlock({ docsHtml, loader, example }) {
 	const [key, setKey] = useState("");
 	const [state, setState] = useState("checking"); // checking | locked | busy | open
 	const [error, setError] = useState("");
@@ -74,7 +94,7 @@ export default function ProUnlock({ docsHtml, quickstart }) {
 		setState("busy");
 		setError("");
 		try {
-			const data = await unlock(k);
+			const data = await checkKey(k);
 			if (remember) localStorage.setItem(STORE, k.trim().toUpperCase());
 			setUnlockedKey(k.trim().toUpperCase());
 			setPro(data);
@@ -94,7 +114,7 @@ export default function ProUnlock({ docsHtml, quickstart }) {
 	useEffect(() => {
 		const saved = localStorage.getItem(STORE);
 		if (saved) {
-			tryKey(saved, false).then(() => {});
+			tryKey(saved, false);
 		} else {
 			setState("locked");
 		}
@@ -133,7 +153,7 @@ export default function ProUnlock({ docsHtml, quickstart }) {
 					</div>
 					<h1 className="text-3xl font-semibold tracking-[-0.03em]">Bramble Pro access</h1>
 					<p className="mt-3 leading-relaxed text-fg-2">
-						Enter the key from your Discord ticket to download Bramble Pro and read its setup guide.
+						Enter the key from your Discord ticket to get your Pro loadstring and the setup guide.
 					</p>
 
 					<motion.form
@@ -213,59 +233,53 @@ export default function ProUnlock({ docsHtml, quickstart }) {
 				>
 					<div className="flex flex-wrap items-center gap-3">
 						<h1 className="text-3xl font-semibold tracking-[-0.03em]">Bramble Pro</h1>
-						<span className="rounded-full bg-berry/15 px-2.5 py-0.5 text-xs font-medium text-berry-2">Unlocked</span>
+						<span className="rounded-full bg-berry/15 px-2.5 py-0.5 text-xs font-medium text-berry-2">
+							Unlocked{pro?.version ? ` · v${pro.version}` : ""}
+						</span>
 						<button onClick={lock} className="ml-auto text-sm text-fg-3 hover:text-fg">
 							Forget key on this device
 						</button>
 					</div>
-					<p className="mt-3 text-fg-2">Thanks for buying Pro. Here's your file and how to set it up.</p>
+					<p className="mt-3 text-fg-2">
+						Your key works. Pro launches from a loadstring, the same way as the free version, with your key on the
+						second line.
+					</p>
 
-					<div className="mt-8 flex flex-col gap-4 rounded-2xl border border-line bg-ink-2 p-5 sm:flex-row sm:items-center">
-						<div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line-2 text-berry-2">
-							<Icon name="file" size={20} />
-						</div>
-						<div className="min-w-0 flex-1">
-							<div className="font-mono text-[14px]">BramblePro.luau</div>
-							<div className="mt-0.5 text-sm text-fg-3">
-								Version {pro.version} · {Math.round(new Blob([pro.file]).size / 1024)} KB · built {pro.built}
-							</div>
-						</div>
-						<div className="flex gap-2">
-							<CopyButton text={pro.file} label="Copy source" className="h-10 border border-line-2 px-3 text-sm text-fg-2" />
-							<button
-								onClick={() => download(pro.file)}
-								className="flex h-10 items-center gap-2 rounded-lg bg-fg px-4 text-sm font-medium text-ink transition-all hover:bg-white active:scale-[0.97]"
-							>
-								Download
-							</button>
-						</div>
+					<h2 className="mt-12 flex items-center gap-3 text-xl font-semibold tracking-tight">
+						<span className="flex h-7 w-7 items-center justify-center rounded-full border border-line-2 font-mono text-xs text-fg-2">1</span>
+						Your loadstring
+					</h2>
+					<p className="mt-2 mb-4 text-[15px] leading-relaxed text-fg-2">
+						Put these two lines at the top of your script, where the free loadstring would go, and run the script in
+						your executor.
+					</p>
+					<Code code={loader.code} html={loader.html} keyValue={unlockedKey} title="Top of your script" label="Copy loadstring" />
+
+					<div className="mt-6 rounded-xl border border-line bg-ink-2/60 p-5">
+						<div className="text-sm font-medium">What happens when it runs</div>
+						<ol className="mt-3 flex flex-col gap-2.5">
+							{LAUNCH.map((text, i) => (
+								<li key={i} className="flex gap-3 text-[14.5px] leading-relaxed text-fg-2">
+									<span className="mt-[3px] font-mono text-xs text-fg-3">{i + 1}.</span>
+									<span>{text}</span>
+								</li>
+							))}
+						</ol>
 					</div>
 
-					<h2 className="mt-14 text-xl font-semibold tracking-tight">Set it up</h2>
-					<ol className="mt-5 flex flex-col gap-6">
-						{quickstart.map((step, i) => (
-							<li key={i} className="flex gap-4">
-								<span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line-2 font-mono text-xs text-fg-2">
-									{i + 1}
-								</span>
-								<div className="min-w-0 flex-1">
-									<div className="font-medium">{step.title}</div>
-									<p className="mt-1 text-[15px] leading-relaxed text-fg-2">{step.text}</p>
-									{step.html && (
-										<div className="relative mt-3">
-											<pre className="code scroll-thin overflow-x-auto rounded-xl border border-line bg-ink-2 p-4 pr-12 text-[#d9d3c9]">
-												<code dangerouslySetInnerHTML={{ __html: withKey(step.html, unlockedKey) }} />
-											</pre>
-											<CopyButton
-												text={unlockedKey ? step.code.replaceAll("YOUR-KEY", unlockedKey) : step.code}
-												className="absolute top-2.5 right-2.5"
-											/>
-										</div>
-									)}
-								</div>
-							</li>
-						))}
-					</ol>
+					<h2 className="mt-14 flex items-center gap-3 text-xl font-semibold tracking-tight">
+						<span className="flex h-7 w-7 items-center justify-center rounded-full border border-line-2 font-mono text-xs text-fg-2">2</span>
+						Build your window
+					</h2>
+					<p className="mt-2 mb-4 text-[15px] leading-relaxed text-fg-2">
+						Everything in the free docs works the same. <C>Window:SettingsTab()</C>{" "}
+						adds the Pro settings page with themes, accent, font, roundness, size, shadow, sounds and saved configs.
+					</p>
+					<Code code={example.code} html={example.html} keyValue="" title="Example" label="Copy" />
+
+					<p className="mt-6 text-sm leading-relaxed text-fg-3">
+						If you share your script, obfuscate it first, since the key is in it. Please don&apos;t post or resell your key.
+					</p>
 
 					<div className="mt-16 border-t border-line pt-10">
 						<div className="mb-6 text-sm font-medium text-berry-2">Pro docs</div>
@@ -277,7 +291,7 @@ export default function ProUnlock({ docsHtml, quickstart }) {
 						<a href={site.discordUrl} target="_blank" rel="noreferrer" className="text-fg-2 underline decoration-line-2 underline-offset-4 hover:text-fg">
 							Discord
 						</a>
-						. Please don&apos;t share the file or the key.
+						.
 					</p>
 				</motion.section>
 			)}

@@ -21,7 +21,8 @@ sounds, more icons, two new elements, saved configs and a ready-made settings pa
 To buy Pro, join the [Discord](https://discord.gg/8Bc9jXXEFw) and open a ticket. Once you've
 paid, you get a Pro key in the ticket.
 
-**With loadstring.** The site's Pro loader downloads Pro and unlocks it with your key:
+Pro launches from a loadstring like the free version, with your key on the second line. Put
+these two lines at the top of your script, in place of the free loadstring:
 
 ```lua
 local Pro = loadstring(game:HttpGet("https://bramble.thyanime.me/pro.luau"))()
@@ -29,14 +30,19 @@ local Bramble = Pro("YOUR-KEY")
 print(Bramble.Edition) --> "Pro"
 ```
 
-A wrong key stops with "that key didn't work". Keys aren't case-sensitive.
+What happens when it runs:
 
-**As a file.** Enter your key at [bramble.thyanime.me/pro](https://bramble.thyanime.me/pro/) to
-download `BramblePro.luau` and use it like the free file: as a ModuleScript, or from your own
-private host with `loadstring`.
+1. Line 1 downloads the Pro loader from the website.
+2. Line 2 gives it your key. The loader downloads the encrypted Pro build and checks the key.
+   A wrong key stops the script with "that key didn't work". Keys aren't case-sensitive.
+3. The right key unlocks Pro in memory and returns it as `Bramble`, the same object the free
+   version gives you, so the rest of your script stays the same.
 
-Please don't post the key or the file publicly, or resell them. If your script is public,
-obfuscate it, since the key is in it.
+Enter your key at [bramble.thyanime.me/pro](https://bramble.thyanime.me/pro/) to get the
+loadstring with your key filled in and a full example.
+
+If you share your script, obfuscate it first, since the key is in it. Please don't post or
+resell your key.
 
 ## Window options
 

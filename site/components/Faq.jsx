@@ -15,7 +15,7 @@ const qa = [
 	},
 	{
 		q: "What does Pro change in my code?",
-		a: "Nothing. Pro is the same file with more on top, so a script written for the free version runs on Pro as it is. You swap the file you load and start using the extra options.",
+		a: "Nothing. Pro is the same file with more on top, so a script written for the free version runs on Pro as it is. You swap the loadstring at the top for the Pro one and start using the extra options.",
 	},
 	{
 		q: "Can I use Panda Auth or my own key system?",
@@ -23,7 +23,7 @@ const qa = [
 	},
 	{
 		q: "How do I buy Pro?",
-		a: "Join the Discord and open a ticket. Once you've paid, you get a Pro key. Load Pro with the site's loader and your key, or enter the key on the Pro access page to download the file. Please don't post the key publicly.",
+		a: "Join the Discord and open a ticket. Once you've paid, you get a Pro key. Enter it on the Pro access page to get your Pro loadstring and the setup guide. Please don't post the key publicly.",
 	},
 	{
 		q: "Does it work on mobile?",

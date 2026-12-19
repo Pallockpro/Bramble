@@ -50,17 +50,18 @@
 
 ## Quick start
 
-**Option 1: ModuleScript.** Copy [`src/Bramble.luau`](src/Bramble.luau) into a ModuleScript named
-`Bramble` in `ReplicatedStorage`, then in a LocalScript:
-
-```lua
-local Bramble = require(game.ReplicatedStorage.Bramble)
-```
-
-**Option 2: loadstring.**
+**Option 1: loadstring (executors).** Put this at the top of your script. It downloads the
+library from the website, runs it, and gives you `Bramble`:
 
 ```lua
 local Bramble = loadstring(game:HttpGet("https://bramble.thyanime.me/bramble.luau"))()
+```
+
+**Option 2: ModuleScript (Studio).** Copy [`src/Bramble.luau`](src/Bramble.luau) into a
+ModuleScript named `Bramble` in `ReplicatedStorage`, then in a LocalScript:
+
+```lua
+local Bramble = require(game.ReplicatedStorage.Bramble)
 ```
 
 Then build a window:
@@ -150,7 +151,15 @@ version run on Pro unchanged.
 - 56 more icons, 11 more sounds and 6 sound packs
 - A draggable watermark with fps, ping and time
 
-To buy it, join the [Discord](https://discord.gg/8Bc9jXXEFw) and open a ticket. See
+To buy it, join the [Discord](https://discord.gg/8Bc9jXXEFw) and open a ticket. You get a key,
+and Pro launches from the same kind of loadstring with the key on a second line:
+
+```lua
+local Pro = loadstring(game:HttpGet("https://bramble.thyanime.me/pro.luau"))()
+local Bramble = Pro("YOUR-KEY")
+```
+
+See
 [docs/PRO.md](docs/PRO.md) or the [website](https://bramble.thyanime.me/#pricing) for
 everything it adds. The free version stays free and complete.
 

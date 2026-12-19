@@ -18,7 +18,7 @@ export default function Hero() {
 	const { scrollYProgress } = useScroll({ target: stage, offset: ["start end", "start 0.25"] });
 	const rotateX = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [22, 0]);
 	const scale = useTransform(scrollYProgress, [0, 1], reduce ? [1, 1] : [0.92, 1]);
-	const loader = `loadstring(game:HttpGet("${site.raw}"))()`;
+	const loader = `local Bramble = loadstring(game:HttpGet("${site.raw}"))()`;
 
 	return (
 		<section className="relative overflow-hidden">
@@ -92,12 +92,28 @@ export default function Hero() {
 					initial={{ opacity: 0, y: 10 }}
 					animate={{ opacity: 1, y: 0 }}
 					transition={{ duration: 0.7, delay: 0.72, ease: EASE }}
-					className="mx-auto mt-6 flex max-w-xl items-center gap-2 rounded-xl border border-line bg-ink-2/80 py-1.5 pr-1.5 pl-4 text-left backdrop-blur"
+					className="mx-auto mt-6 flex max-w-[760px] items-center gap-2 rounded-xl border border-line bg-ink-2/80 py-1.5 pr-1.5 pl-4 text-left backdrop-blur"
 				>
 					<span className="font-mono text-xs text-berry-2">$</span>
 					<code className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-fg-2">{loader}</code>
 					<CopyButton text={loader} label="Copy" />
 				</motion.div>
+				<motion.p
+					initial={{ opacity: 0 }}
+					animate={{ opacity: 1 }}
+					transition={{ duration: 0.7, delay: 0.8, ease: EASE }}
+					className="mx-auto mt-3 max-w-xl text-[13px] leading-relaxed text-fg-3"
+				>
+					The free version. Put it at the top of your script, run it in your executor, then build your window from{" "}
+					<code className="font-mono text-fg-2">Bramble</code>.{" "}
+					<Link href="/docs/#loading-bramble" className="text-fg-2 underline decoration-line-2 underline-offset-4 hover:text-fg">
+						Quick start
+					</Link>
+					{" · "}
+					<Link href="/pro/" className="text-fg-2 underline decoration-line-2 underline-offset-4 hover:text-fg">
+						Pro loadstring
+					</Link>
+				</motion.p>
 			</div>
 
 			<div ref={stage} className="mx-auto mt-16 max-w-[820px] px-5 pb-24 [perspective:1400px] sm:mt-20">
