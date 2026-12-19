@@ -268,10 +268,8 @@ Audio:Slider({
 local Menu = Settings:Section("Menu")
 Menu:Keybind({
 	Title = "Show or hide menu",
-	Default = Window.ToggleKey,
-	Changed = function(key)
-		Window:SetToggleKey(key)
-	end,
+	Desc = "You can also click the key next to your name.",
+	MenuKey = true, -- stays in sync with the window's show/hide key
 })
 Menu:Button({
 	Title = "Test notification",

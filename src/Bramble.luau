@@ -982,6 +982,7 @@ function Bramble:CreateWindow(config)
 	self._anims = {}
 	self._navOrder = 0
 	self._dialogs = 0
+	self._toggleKeyListeners = {}
 	self._locks = {}
 	-- Tiers: with no KeySystem and no Tier, everything is unlocked.
 	self.Tier = config.Tier or (config.KeySystem and "Free") or nil
@@ -1429,26 +1430,78 @@ function Window:_buildProfile(nav, height)
 		preferTouch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 	end)
 	if not preferTouch and self.ToggleKey ~= Enum.KeyCode.Unknown then
-		local chip = label({
+		-- Shows the show/hide key. Click it, then press a key to change it.
+		local chip = create("TextButton", {
 			Name = "Key",
 			Text = keyName(self.ToggleKey),
+			AutoButtonColor = false,
 			FontFace = Fonts.Mono,
 			TextSize = 11,
-			TextXAlignment = Enum.TextXAlignment.Center,
+			BackgroundTransparency = 1,
 			AnchorPoint = Vector2.new(1, 0.5),
 			Position = UDim2.new(1, -14, 0.5, 0),
 			Size = UDim2.fromOffset(0, 20),
 			AutomaticSize = Enum.AutomaticSize.X,
 			Parent = card,
-		}, nil)
-		corner(4).Parent = chip
-		pad(6, 6, 0, 0).Parent = chip
+		}, { corner(4), pad(6, 6, 0, 0), create("UISizeConstraint", { MinSize = Vector2.new(30, 20) }) })
 		local cs = stroke(C("Stroke"), 1, 0, "Inner")
 		cs.Parent = chip
-		self:_theme(chip, { TextColor3 = "Muted" })
-		self:_theme(cs, { Color = "StrokeStrong" })
 		self.KeyChip = chip
 		chipWidth = 58
+		local listening, hovered = false, false
+		local function paintChip(t)
+			t = t or 0.14
+			tween(chip, {
+				TextColor3 = listening and C("Accent") or (hovered and C("SubText") or C("Muted")),
+				BackgroundTransparency = (listening or hovered) and 0 or 1,
+				BackgroundColor3 = listening and C("Base") or C("Control"),
+			}, t)
+			tween(cs, { Color = listening and C("Accent") or C("StrokeStrong") }, t)
+		end
+		self:_paint(paintChip)
+		chip.MouseEnter:Connect(function()
+			hovered = true
+			paintChip()
+		end)
+		chip.MouseLeave:Connect(function()
+			hovered = false
+			paintChip()
+		end)
+		local function stop()
+			listening = false
+			chip.Text = keyName(self.ToggleKey)
+			task.defer(function()
+				if self._listening == chip then
+					self._listening = nil
+				end
+			end)
+			paintChip()
+		end
+		chip.Activated:Connect(function()
+			if listening then
+				stop()
+				return
+			end
+			if self._listening then
+				return
+			end
+			listening = true
+			self._listening = chip
+			chip.Text = "..."
+			self.Sound:Play("Click")
+			paintChip()
+		end)
+		self:_conn(UserInputService.InputBegan, function(input)
+			if not listening or input.UserInputType ~= Enum.UserInputType.Keyboard then
+				return
+			end
+			local kc = input.KeyCode
+			if kc ~= Enum.KeyCode.Escape and kc ~= Enum.KeyCode.Backspace and kc ~= Enum.KeyCode.Delete then
+				self:SetToggleKey(kc)
+				self.Sound:Play("ToggleOn")
+			end
+			stop()
+		end)
 	end
 
 	local names = create("Frame", {
@@ -1677,7 +1730,14 @@ function Window:_showPill(show)
 	self.PillHint.Text = self.ToggleKey ~= Enum.KeyCode.Unknown and ("Open · " .. keyName(self.ToggleKey)) or "Open"
 	if show then
 		pill.Visible = true
+		local sc = pill:FindFirstChildOfClass("UIScale") or create("UIScale", { Parent = pill })
+		sc.Scale = 0.92
 		tween(pill, { Position = UDim2.new(0.5, 0, 0, 14) }, 0.45)
+		task.delay(0.26, function()
+			if not self.Visible then
+				tween(sc, { Scale = 1 }, 0.4)
+			end
+		end)
 	else
 		onDone(tween(pill, { Position = UDim2.new(0.5, 0, 0, -64) }, 0.25, Enum.EasingStyle.Quad), function()
 			if self.Visible then
@@ -1687,6 +1747,11 @@ function Window:_showPill(show)
 	end
 end
 
+-- Centre of the restore pill, in the same space as the window holder.
+function Window:_pillCenter()
+	return Vector2.new(self._viewport().X / 2, 14 + 19)
+end
+
 function Window:SetVisible(visible)
 	visible = visible and true or false
 	if self.Destroyed or visible == self.Visible then
@@ -1694,20 +1759,40 @@ function Window:SetVisible(visible)
 	end
 	self.Visible = visible
 	local holder, body, scale = self.Holder, self.Body, self.UIScale
+	local toPill = self.Config.RestoreButton ~= false
 	self._animatingScale = true
+	-- Stop the drag glide from writing the position while we animate it ourselves.
+	self._pos = self._target
 	if visible then
 		self.Sound:Play("Open")
 		if not self._moved then
 			self._target = self._viewport() / 2
+			self._pos = self._target
 		end
 		holder.Visible = true
-		scale.Scale = self.BaseScale * 0.955
 		body.GroupTransparency = 1
-		self._pos = self._target + Vector2.new(0, 16)
-		onDone(tween(scale, { Scale = self.BaseScale }, 0.5), function()
-			self._animatingScale = false
-		end)
-		tween(body, { GroupTransparency = 0 }, 0.24, Enum.EasingStyle.Quad)
+		local target = UDim2.fromOffset(math.floor(self._target.X + 0.5), math.floor(self._target.Y + 0.5))
+		if self._minimized and toPill then
+			-- Grow back out of the restore pill.
+			local from = self:_pillCenter()
+			holder.Position = UDim2.fromOffset(from.X, from.Y)
+			scale.Scale = self.BaseScale * 0.4
+			tween(holder, { Position = target }, 0.5)
+			onDone(tween(scale, { Scale = self.BaseScale }, 0.5), function()
+				self._animatingScale = false
+			end)
+			tween(body, { GroupTransparency = 0 }, 0.2, Enum.EasingStyle.Quad)
+		else
+			-- First open: rise into place.
+			holder.Position = target + UDim2.fromOffset(0, 16)
+			scale.Scale = self.BaseScale * 0.955
+			tween(holder, { Position = target }, 0.5)
+			onDone(tween(scale, { Scale = self.BaseScale }, 0.5), function()
+				self._animatingScale = false
+			end)
+			tween(body, { GroupTransparency = 0 }, 0.24, Enum.EasingStyle.Quad)
+		end
+		self._minimized = false
 		for i, layer in self.Shadow do
 			layer.BackgroundTransparency = 1
 			tween(layer, { BackgroundTransparency = shadowTarget(i) }, 0.45)
@@ -1715,16 +1800,26 @@ function Window:SetVisible(visible)
 		self:_showPill(false)
 	else
 		self.Sound:Play("Close")
-		tween(scale, { Scale = self.BaseScale * 0.965 }, 0.2, Enum.EasingStyle.Quad)
 		for _, layer in self.Shadow do
 			tween(layer, { BackgroundTransparency = 1 }, 0.16)
 		end
-		onDone(tween(body, { GroupTransparency = 1 }, 0.18, Enum.EasingStyle.Quad), function()
+		local finish = function()
 			if not self.Visible then
 				holder.Visible = false
 				self._animatingScale = false
 			end
-		end)
+		end
+		if toPill then
+			-- Minimise: shrink and travel up into the restore pill, speeding up as it goes.
+			self._minimized = true
+			local to = self:_pillCenter()
+			tween(holder, { Position = UDim2.fromOffset(to.X, to.Y) }, 0.36, Enum.EasingStyle.Quart, Enum.EasingDirection.In)
+			tween(scale, { Scale = self.BaseScale * 0.4 }, 0.36, Enum.EasingStyle.Quart, Enum.EasingDirection.In)
+			onDone(tween(body, { GroupTransparency = 1 }, 0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.In), finish)
+		else
+			tween(scale, { Scale = self.BaseScale * 0.965 }, 0.2, Enum.EasingStyle.Quad)
+			onDone(tween(body, { GroupTransparency = 1 }, 0.18, Enum.EasingStyle.Quad), finish)
+		end
 		self:_showPill(true)
 	end
 end
@@ -1742,10 +1837,21 @@ function Window:Hide()
 end
 
 function Window:SetToggleKey(key)
-	self.ToggleKey = toKeyCode(key) or Enum.KeyCode.Unknown
-	if self.KeyChip then
-		self.KeyChip.Text = keyName(self.ToggleKey)
+	local new = toKeyCode(key) or Enum.KeyCode.Unknown
+	if new == self.ToggleKey then
+		return
 	end
+	self.ToggleKey = new
+	if self.KeyChip then
+		self.KeyChip.Text = keyName(new)
+	end
+	if self.PillHint then
+		self.PillHint.Text = new ~= Enum.KeyCode.Unknown and ("Open · " .. keyName(new)) or "Open"
+	end
+	for _, fn in self._toggleKeyListeners do
+		fn(new)
+	end
+	safeCall(self.Config.OnToggleKeyChanged, new)
 end
 
 function Window:SetTitle(text)
@@ -3436,6 +3542,9 @@ function Elements:Keybind(cfg)
 	el.Type = "Keybind"
 
 	local key = toKeyCode(cfg.Value or cfg.Default)
+	if cfg.MenuKey then
+		key = w.ToggleKey ~= Enum.KeyCode.Unknown and w.ToggleKey or nil
+	end
 	local listening = false
 	local holding = false
 	el.Value = key
@@ -3487,11 +3596,22 @@ function Elements:Keybind(cfg)
 
 	function el:Set(k, silent)
 		key = toKeyCode(k)
+		if key == Enum.KeyCode.Unknown then
+			key = nil
+		end
 		el.Value = key
 		chip.Text = keyName(key)
 		if not silent then
+			if cfg.MenuKey then
+				w:SetToggleKey(key)
+			end
 			safeCall(cfg.Changed or cfg.ChangedCallback, key)
 		end
+	end
+	if cfg.MenuKey then
+		table.insert(w._toggleKeyListeners, function(k)
+			el:Set(k, true)
+		end)
 	end
 	function el:Get()
 		return key
@@ -3518,7 +3638,7 @@ function Elements:Keybind(cfg)
 			end
 			return
 		end
-		if processed or not key or input.KeyCode ~= key or w._listening or w._gated then
+		if processed or not key or input.KeyCode ~= key or w._listening or w._gated or cfg.MenuKey then
 			return
 		end
 		if cfg.Mode == "Hold" then
