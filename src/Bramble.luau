@@ -1225,6 +1225,7 @@ function Window:_buildTitleBar()
 		})
 		corner(FULL).Parent = chip
 		pad(9, 9, 0, 0).Parent = chip
+		self.TierScale = create("UIScale", { Parent = chip })
 		self.TierChip = chip
 		self:_paint(function(t)
 			self:_paintTier(t)
@@ -1514,15 +1515,18 @@ function Window:_buildPanel()
 		Parent = panel,
 	})
 
+	-- Covers the pages area during a tab switch: fades in over the old page, then a soft
+	-- gradient edge wipes away in the direction of travel to reveal the new one.
 	self.Cover = create("Frame", {
 		Name = "Cover",
-		Position = UDim2.fromOffset(1, 1),
-		Size = UDim2.new(1, -2, 1, -2),
+		Position = UDim2.fromOffset(1, 56),
+		Size = UDim2.new(1, -14, 1, -56 - 13),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ZIndex = 20,
 		Parent = panel,
-	}, { corner(7) })
+	})
+	self.CoverGradient = create("UIGradient", { Rotation = 90, Parent = self.Cover })
 	self:_theme(self.Cover, { BackgroundColor3 = "Content" })
 end
 
@@ -2048,24 +2052,64 @@ function Window:SelectTab(tab, instant)
 	end
 	self:_moveIndicator(tab, instant or prev == nil)
 
-	local function swap()
-		self:_showActive()
-	end
-
 	if instant or not prev then
-		swap()
+		self:_showActive()
 		return
 	end
 	self.Sound:Play("Tab")
-	onDone(tween(self.Cover, { BackgroundTransparency = 0 }, 0.08, Enum.EasingStyle.Quad), function()
-		swap()
+	-- Content travels the same way the selection moved in the sidebar.
+	local dir = (table.find(self.Tabs, tab) or 0) < (table.find(self.Tabs, prev) or 0) and -1 or 1
+	self:_transition(dir, true)
+	safeCall(self.Config.OnTabChanged, tab.Title)
+end
+
+local WIPE_DOWN = NumberSequence.new({
+	NumberSequenceKeypoint.new(0, 1),
+	NumberSequenceKeypoint.new(0.4, 1),
+	NumberSequenceKeypoint.new(0.6, 0),
+	NumberSequenceKeypoint.new(1, 0),
+})
+local WIPE_UP = NumberSequence.new({
+	NumberSequenceKeypoint.new(0, 0),
+	NumberSequenceKeypoint.new(0.4, 0),
+	NumberSequenceKeypoint.new(0.6, 1),
+	NumberSequenceKeypoint.new(1, 1),
+})
+
+-- Old page fades under the cover, the page swaps, then the new page slides in while the
+-- cover wipes away from the leading edge, so the top (or bottom) rows land first.
+function Window:_transition(dir, headerToo)
+	self._switch = (self._switch or 0) + 1
+	local id = self._switch
+	local cover, grad, header = self.Cover, self.CoverGradient, self.HeaderLabel
+	local headerY = 20
+
+	grad.Transparency = dir > 0 and WIPE_DOWN or WIPE_UP
+	grad.Offset = Vector2.new(0, dir > 0 and -0.62 or 0.62)
+	local out = tween(cover, { BackgroundTransparency = 0 }, 0.09, Enum.EasingStyle.Quad)
+	if headerToo then
+		tween(header, { TextTransparency = 1, Position = UDim2.fromOffset(28, headerY - 5 * dir) }, 0.09, Enum.EasingStyle.Quad)
+	end
+
+	onDone(out, function()
+		if self._switch ~= id then
+			return
+		end
+		self:_showActive()
 		local active = self.Active
 		local page = (active.LockPanel and active.LockPanel.Visible) and active.LockPanel or active.Page
-		page.Position = UDim2.fromOffset(0, 14)
-		tween(page, { Position = UDim2.fromOffset(0, 0) }, 0.36)
-		tween(self.Cover, { BackgroundTransparency = 1 }, 0.26, Enum.EasingStyle.Quad)
+		page.Position = UDim2.fromOffset(0, 18 * dir)
+		tween(page, { Position = UDim2.fromOffset(0, 0) }, 0.44)
+		onDone(tween(grad, { Offset = Vector2.new(0, dir > 0 and 0.62 or -0.62) }, 0.4, Enum.EasingStyle.Quart), function()
+			if self._switch == id then
+				cover.BackgroundTransparency = 1
+			end
+		end)
+		if headerToo then
+			header.Position = UDim2.fromOffset(28, headerY + 7 * dir)
+			tween(header, { TextTransparency = 0, Position = UDim2.fromOffset(28, headerY) }, 0.36)
+		end
 	end)
-	safeCall(self.Config.OnTabChanged, tab.Title)
 end
 
 --------------------------------------------------------------------------------
@@ -3667,9 +3711,16 @@ local function actionButton(parent, text, style, order)
 end
 
 function Window:SetTier(tier)
+	local changed = self.Tier ~= (tier or "Free")
 	self.Tier = tier or "Free"
 	self.IsPremium = self.Tier ~= "Free"
-	self:_paintTier(0.25)
+	self:_paintTier(0.35)
+	if changed and self.TierScale then
+		self.TierScale.Scale = 0.82
+		tween(self.TierScale, { Scale = 1 }, 0.5)
+		self.TierChip.TextTransparency = 1
+		tween(self.TierChip, { TextTransparency = 0 }, 0.3, Enum.EasingStyle.Quad)
+	end
 	self:_refreshLocks()
 	safeCall(self.Config.OnTierChanged, self.Tier)
 end
@@ -3691,17 +3742,46 @@ function Window:_paintTier(t)
 end
 
 function Window:_refreshLocks()
+	local animate = self.Visible
 	for _, r in self._locks do
-		if r.Lock and r.Lock.Parent then
-			r.Lock.Visible = not self.IsPremium
+		local cover = r.Lock
+		if cover and cover.Parent then
+			local show = not self.IsPremium
+			if not show and cover.Visible and animate then
+				-- Fade the lock away, then restore its look for next time.
+				local captured = captureFade(cover)
+				applyFade(captured, false, 0.3)
+				task.delay(0.32, function()
+					if self.IsPremium and cover.Parent then
+						cover.Visible = false
+						applyFade(captured, true)
+					end
+				end)
+			else
+				cover.Visible = show
+			end
 		end
 	end
 	for _, tab in self.Tabs do
-		if tab.NavLock then
-			tab.NavLock.Frame.Visible = not self.IsPremium
+		local lock = tab.NavLock
+		if lock then
+			if self.IsPremium and lock.Frame.Visible and animate then
+				local sc = create("UIScale", { Parent = lock.Frame })
+				onDone(tween(sc, { Scale = 0 }, 0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In), function()
+					lock.Frame.Visible = false
+					sc:Destroy()
+				end)
+			else
+				lock.Frame.Visible = not self.IsPremium
+			end
 		end
 	end
-	self:_showActive()
+	local active = self.Active
+	if animate and active and active.LockPanel and active.LockPanel.Visible == self.IsPremium then
+		self:_transition(1, false)
+	else
+		self:_showActive()
+	end
 end
 
 function Window:_lockRow(r)
@@ -3869,8 +3949,11 @@ function Window:_keyScreen(reprompt, done)
 		ZIndex = 91,
 		Parent = layer,
 	})
-	local scale = create("UIScale", { Scale = self.BaseScale * 1.03, Parent = holder })
-	tween(scale, { Scale = self.BaseScale }, 0.4)
+	-- Enter: rises a little and settles while the overlay dims.
+	holder.Position = UDim2.new(0.5, 0, 0.5, 16)
+	tween(holder, { Position = UDim2.fromScale(0.5, 0.5) }, 0.55)
+	local scale = create("UIScale", { Scale = self.BaseScale * 0.97, Parent = holder })
+	tween(scale, { Scale = self.BaseScale }, 0.55)
 	local shadows = shadow(holder, 10)
 	for i, l in shadows do
 		tween(l, { BackgroundTransparency = shadowTarget(i) }, 0.35)
@@ -3885,7 +3968,8 @@ function Window:_keyScreen(reprompt, done)
 		ZIndex = 2,
 		Parent = holder,
 	}, { corner(10), pad(28, 28, 26, 24), list(Enum.FillDirection.Vertical, 12) })
-	stroke(C("StrokeStrong"), 1, 0, "Inner").Parent = card
+	local cardStroke = stroke(C("StrokeStrong"), 1, 0, "Inner")
+	cardStroke.Parent = card
 
 	local head = create("Frame", {
 		Size = UDim2.new(1, 0, 0, 26),
@@ -3926,7 +4010,8 @@ function Window:_keyScreen(reprompt, done)
 		LayoutOrder = 3,
 		Parent = card,
 	}, { corner(6) })
-	stroke(C("StrokeStrong"), 1, 0, "Inner").Parent = field
+	local fieldStroke = stroke(C("StrokeStrong"), 1, 0, "Inner")
+	fieldStroke.Parent = field
 	local box = create("TextBox", {
 		Name = "Key",
 		Text = ks.Key or "",
@@ -3952,14 +4037,14 @@ function Window:_keyScreen(reprompt, done)
 		Parent = field,
 	}, { corner(FULL) })
 
+	-- Always takes one line, so the card doesn't jump when a message appears.
 	local status = label({
 		Name = "Status",
 		Text = "",
 		TextSize = 13,
 		TextWrapped = true,
-		Size = UDim2.new(1, 0, 0, 0),
+		Size = UDim2.new(1, 0, 0, 16),
 		AutomaticSize = Enum.AutomaticSize.Y,
-		Visible = false,
 		LayoutOrder = 4,
 		Parent = card,
 	})
@@ -3985,7 +4070,6 @@ function Window:_keyScreen(reprompt, done)
 		}, { corner(6), pad(12, 12, 0, 0) })
 	end
 
-	create("Frame", { Size = UDim2.new(1, 0, 0, 2), BackgroundTransparency = 1, LayoutOrder = 6, Parent = card })
 	local buttons = create("Frame", {
 		Name = "Buttons",
 		Size = UDim2.new(1, 0, 0, 36),
@@ -4005,23 +4089,127 @@ function Window:_keyScreen(reprompt, done)
 	end
 	local unlock = actionButton(buttons, "Unlock", "Primary", n + 1)
 
-	local captured = captureFade(card)
-	applyFade(captured, false)
-	applyFade(captured, true, 0.22)
+	-- Spinner and check mark that live inside the Unlock button.
+	local spinner = create("Frame", {
+		Name = "Spinner",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(16, 16),
+		BackgroundTransparency = 1,
+		Visible = false,
+		Parent = unlock,
+	}, { corner(FULL) })
+	local spinStroke = stroke(C("OnAccent"), 2, 0)
+	spinStroke.Parent = spinner
+	create("UIGradient", {
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0),
+			NumberSequenceKeypoint.new(0.55, 0.15),
+			NumberSequenceKeypoint.new(0.75, 1),
+			NumberSequenceKeypoint.new(1, 1),
+		}),
+		Parent = spinStroke,
+	})
+	local check = glyph("check", 18, C("OnAccent"))
+	check.Frame.AnchorPoint = Vector2.new(0.5, 0.5)
+	check.Frame.Position = UDim2.fromScale(0.5, 0.5)
+	check.Frame.Visible = false
+	check.Frame.Parent = unlock
+	local checkScale = create("UIScale", { Parent = check.Frame })
 
-	local function setStatus(text, tone)
-		status.Visible = text ~= nil and text ~= ""
-		status.Text = text or ""
-		status.TextColor3 = C(tone or "SubText")
+	-- Staggered entrance: the card surface first, then each row in order.
+	card.BackgroundTransparency = 1
+	cardStroke.Transparency = 1
+	tween(card, { BackgroundTransparency = 0 }, 0.3, Enum.EasingStyle.Quad)
+	tween(cardStroke, { Transparency = 0 }, 0.3, Enum.EasingStyle.Quad)
+	local rows = {}
+	for _, child in card:GetChildren() do
+		if child:IsA("GuiObject") then
+			table.insert(rows, child)
+		end
 	end
-
-	local function shake()
-		task.spawn(function()
-			for _, dx in { 9, -7, 5, -3, 1, 0 } do
-				tween(holder, { Position = UDim2.new(0.5, dx, 0.5, 0) }, 0.045, Enum.EasingStyle.Sine)
-				task.wait(0.045)
+	table.sort(rows, function(a, b)
+		return a.LayoutOrder < b.LayoutOrder
+	end)
+	for i, child in rows do
+		local cap = captureFade(child)
+		applyFade(cap, false)
+		task.delay(0.07 + i * 0.045, function()
+			applyFade(cap, true, 0.3)
+		end)
+	end
+	if not (ks.Key and ks.Key ~= "") then
+		-- Ready to paste straight away on keyboard setups.
+		task.delay(0.4, function()
+			local okInput, pref = pcall(function()
+				return UserInputService.PreferredInput
+			end)
+			local keyboard = not okInput or pref == Enum.PreferredInput.KeyboardAndMouse
+			if keyboard and box.Parent and box.Text == "" and self._keyOpen then
+				box:CaptureFocus()
 			end
 		end)
+	end
+
+	local function setStatus(text, tone)
+		status.Text = text or ""
+		status.TextColor3 = C(tone or "SubText")
+		status.TextTransparency = 1
+		tween(status, { TextTransparency = 0 }, 0.22, Enum.EasingStyle.Quad)
+	end
+
+	local function setButton(mode)
+		-- mode: "idle" | "busy" | "done"
+		local busyNow, doneNow = mode == "busy", mode == "done"
+		unlock.Text = (busyNow or doneNow) and "" or "Unlock"
+		spinner.Visible = busyNow
+		if busyNow then
+			spinStroke.Transparency = 1
+			tween(spinStroke, { Transparency = 0 }, 0.15)
+			self:_animate("keySpin", function(dt)
+				spinner.Rotation = (spinner.Rotation + dt * 520) % 360
+				return not spinner.Visible or not spinner.Parent
+			end)
+		end
+		check.Frame.Visible = doneNow
+		if doneNow then
+			checkScale.Scale = 0.5
+			tween(checkScale, { Scale = 1 }, 0.4)
+		end
+	end
+
+	-- Damped horizontal shake for a wrong key, plus a red edge that eases back.
+	local function shake()
+		if Motion.Reduced then
+			return
+		end
+		local t = 0
+		self:_animate("keyShake", function(dt)
+			t += dt
+			local x = 11 * math.exp(-t * 6.5) * math.sin(t * 40)
+			if t > 0.75 or not holder.Parent then
+				holder.Position = UDim2.fromScale(0.5, 0.5)
+				return true
+			end
+			holder.Position = UDim2.new(0.5, x, 0.5, 0)
+			return false
+		end)
+	end
+	local function flash(tone)
+		fieldStroke.Color = C(tone)
+		underline.BackgroundColor3 = C(tone)
+		tween(underline, { Size = UDim2.new(1, -12, 0, 2) }, 0.25)
+		if tone ~= "Success" then
+			task.delay(0.9, function()
+				if field.Parent then
+					tween(fieldStroke, { Color = C("StrokeStrong") }, 0.5, Enum.EasingStyle.Quad)
+					tween(underline, { BackgroundColor3 = C("Accent") }, 0.5, Enum.EasingStyle.Quad)
+					if not box:IsFocused() then
+						tween(underline, { Size = UDim2.new(0, 0, 0, 2) }, 0.35)
+					end
+				end
+			end)
+		end
 	end
 
 	local closed = false
@@ -4035,15 +4223,19 @@ function Window:_keyScreen(reprompt, done)
 		end
 		self._keyOpen = false
 		self._gated = false
-		tween(scale, { Scale = self.BaseScale * 0.97 }, 0.2, Enum.EasingStyle.Quad)
+		box:ReleaseFocus()
+		self._anims.keyShake = nil
+		-- Exit: lifts away and fades; the window comes up into its place just after.
+		tween(holder, { Position = UDim2.new(0.5, 0, 0.5, -12) }, 0.3, Enum.EasingStyle.Quad)
+		tween(scale, { Scale = self.BaseScale * 0.985 }, 0.3, Enum.EasingStyle.Quad)
 		for _, l in shadows do
-			tween(l, { BackgroundTransparency = 1 }, 0.15)
+			tween(l, { BackgroundTransparency = 1 }, 0.16)
 		end
-		applyFade(captureFade(card), false, 0.16)
-		onDone(tween(layer, { BackgroundTransparency = 1 }, 0.22, Enum.EasingStyle.Quad), function()
+		applyFade(captureFade(card), false, 0.2)
+		onDone(tween(layer, { BackgroundTransparency = 1 }, 0.32, Enum.EasingStyle.Quad), function()
 			layer:Destroy()
 		end)
-		done()
+		task.delay(0.08, done)
 	end
 
 	local validate = ks.Validate
@@ -4064,11 +4256,13 @@ function Window:_keyScreen(reprompt, done)
 		local key = string.match(box.Text, "^%s*(.-)%s*$") or ""
 		if key == "" then
 			setStatus("Paste a key first.", "Warning")
+			self.Sound:Play("Error")
+			flash("Warning")
 			shake()
 			return
 		end
 		busy = true
-		unlock.Text = "Checking…"
+		setButton("busy")
 		setStatus("Checking your key…", "Muted")
 		task.spawn(function()
 			local ok, valid, info = pcall(validate, key)
@@ -4076,14 +4270,15 @@ function Window:_keyScreen(reprompt, done)
 			if closed then
 				return
 			end
-			unlock.Text = "Unlock"
 			if ok and valid then
 				local tier = (type(info) == "string" and info) or (type(valid) == "string" and valid) or "Premium"
 				self.Key = key
-				setStatus("Key accepted.", "Success")
+				setButton("done")
+				flash("Success")
+				setStatus(tier == "Free" and "Key accepted." or ("Key accepted. " .. tier .. " unlocked."), "Success")
 				self.Sound:Play("ToggleOn")
 				safeCall(ks.OnSuccess, key, tier)
-				task.wait(0.35)
+				task.wait(0.6)
 				close(tier)
 			else
 				if not ok then
@@ -4092,8 +4287,10 @@ function Window:_keyScreen(reprompt, done)
 				local msg = (not ok and "Couldn't check the key right now. Try again in a moment.")
 					or (type(info) == "string" and info)
 					or "That key didn't work. Check it and try again."
+				setButton("idle")
 				setStatus(msg, "Danger")
 				self.Sound:Play("Error")
+				flash("Danger")
 				shake()
 				safeCall(ks.OnFail, key, msg)
 			end
@@ -4105,7 +4302,9 @@ function Window:_keyScreen(reprompt, done)
 		tween(field, { BackgroundColor3 = C("Base") }, 0.16)
 	end)
 	box.FocusLost:Connect(function(enter)
-		tween(underline, { Size = UDim2.new(0, 0, 0, 2) }, 0.2)
+		if not closed and not busy then
+			tween(underline, { Size = UDim2.new(0, 0, 0, 2) }, 0.2)
+		end
 		tween(field, { BackgroundColor3 = C("Control") }, 0.16)
 		if enter then
 			submit()
@@ -4125,9 +4324,15 @@ function Window:_keyScreen(reprompt, done)
 		getBtn.Activated:Connect(function()
 			self.Sound:Play("Click")
 			if linkBox then
-				linkBox.Visible = true
-				linkBox.TextTransparency = 0
-				linkBox.BackgroundTransparency = 0
+				if not linkBox.Visible then
+					-- Opens downwards instead of popping in.
+					linkBox.Visible = true
+					linkBox.Size = UDim2.new(1, 0, 0, 0)
+					linkBox.TextTransparency = 1
+					linkBox.BackgroundTransparency = 0
+					tween(linkBox, { Size = UDim2.new(1, 0, 0, 32) }, 0.3)
+					tween(linkBox, { TextTransparency = 0 }, 0.25, Enum.EasingStyle.Quad)
+				end
 				setStatus("Copy the link below (Ctrl+C) to get a key, then paste it above.", "SubText")
 				linkBox:CaptureFocus()
 				linkBox.SelectionStart = 1
