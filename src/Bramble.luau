@@ -3711,32 +3711,25 @@ function Window:_lockRow(r)
 		AutoButtonColor = false,
 		Position = UDim2.fromOffset(1, 1),
 		Size = UDim2.new(1, -2, 1, -2),
-		BackgroundTransparency = 0.3,
+		BackgroundTransparency = 0,
 		BorderSizePixel = 0,
 		ZIndex = 8,
 		Visible = not self.IsPremium,
 		Parent = r.Row,
 	}, { corner(6) })
 	self:_theme(cover, { BackgroundColor3 = "Surface" })
-	-- Solid fade on the right so the locked control doesn't show through the chip.
-	local shade = create("Frame", {
-		Name = "Shade",
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.fromScale(1, 0),
-		Size = UDim2.new(0.55, 0, 1, 0),
-		BorderSizePixel = 0,
-		Parent = cover,
-	}, {
-		corner(6),
-		create("UIGradient", {
-			Transparency = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 1),
-				NumberSequenceKeypoint.new(0.45, 0),
-				NumberSequenceKeypoint.new(1, 0),
-			}),
+	-- Dim on the left, solid on the right so the locked control doesn't show through the chip.
+	-- (A gradient on the cover itself: a full-height child here would feed back into the
+	-- row's AutomaticSize and make it grow.)
+	create("UIGradient", {
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.3),
+			NumberSequenceKeypoint.new(0.45, 0.3),
+			NumberSequenceKeypoint.new(0.72, 0),
+			NumberSequenceKeypoint.new(1, 0),
 		}),
+		Parent = cover,
 	})
-	self:_theme(shade, { BackgroundColor3 = "Surface" })
 	local chip = create("Frame", {
 		Name = "Chip",
 		AnchorPoint = Vector2.new(1, 0.5),
