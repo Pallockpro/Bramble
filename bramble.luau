@@ -3070,6 +3070,19 @@ local function attachKeybind(s, r, el, cfg, control, trigger)
 	end
 end
 
+-- An element's Confirm option as Confirm's settings. Confirm = true, a string (the description)
+-- or a table; the title defaults to the element's title as a question.
+local function confirmSettings(cfg)
+	local c = cfg.Confirm
+	local out = type(c) == "table" and table.clone(c) or {}
+	if type(c) == "string" then
+		out.Desc = c
+	end
+	out.Title = out.Title or (cfg.Title and (tostring(cfg.Title) .. "?")) or "Are you sure?"
+	out.Callback = nil
+	return out
+end
+
 function Elements:Button(cfg)
 	local s = self:_group()
 	local w = s.Window
@@ -3080,6 +3093,14 @@ function Elements:Button(cfg)
 
 	local function fire()
 		w.Sound:Play("Click")
+		if cfg.Confirm then
+			w:Confirm(confirmSettings(cfg), function(ok)
+				if ok then
+					safeCall(cfg.Callback)
+				end
+			end)
+			return
+		end
 		safeCall(cfg.Callback)
 	end
 	local control
@@ -3164,8 +3185,10 @@ function Elements:Button(cfg)
 		fire()
 	end)
 
+	-- From your own code: runs the callback without asking, like Toggle's Set.
 	function el:Fire()
-		fire()
+		w.Sound:Play("Click")
+		safeCall(cfg.Callback)
 	end
 	return el
 end
@@ -3261,9 +3284,30 @@ function Elements:Toggle(cfg)
 		end)
 	end
 
+	-- Confirm = true asks before every change the player makes; Confirm = { When = "On" } only
+	-- before turning it on ("Off" only before turning it off). Set() from code never asks.
+	local function asks(v)
+		if not cfg.Confirm then
+			return false
+		end
+		local when = type(cfg.Confirm) == "table" and cfg.Confirm.When or "Both"
+		return when == "Both" or (when == "On" and v) or (when == "Off" and not v)
+	end
+	local function change(v)
+		if asks(v) then
+			w:Confirm(confirmSettings(cfg), function(ok)
+				if ok then
+					el:Set(v)
+				end
+			end)
+		else
+			el:Set(v)
+		end
+	end
+
 	r.Hit.Activated:Connect(function()
 		w.Sound:Play(value and "ToggleOff" or "ToggleOn")
-		el:Set(not value)
+		change(not value)
 	end)
 
 	attachKeybind(s, r, el, cfg, track, function(down, hold)
@@ -3277,6 +3321,10 @@ function Elements:Toggle(cfg)
 			return
 		end
 		w.Sound:Play(v and "ToggleOn" or "ToggleOff")
+		if not hold and asks(v) then
+			change(v)
+			return
+		end
 		el:Set(v)
 		-- With the menu hidden, a small toast confirms what the key did.
 		if not hold and not w.Visible and w.Config.KeybindToasts ~= false then
@@ -3726,22 +3774,40 @@ function Elements:Dropdown(cfg)
 				view.Paint()
 			end)
 			b.Activated:Connect(function()
-				if multi then
-					selected[opt] = not selected[opt] or nil
-					w.Sound:Play(selected[opt] and "ToggleOn" or "ToggleOff")
-					paintOptions()
-					paintSelText()
-					emit()
-				else
-					if value == opt and cfg.AllowNone then
-						value = nil
+				local function apply()
+					if multi then
+						selected[opt] = not selected[opt] or nil
+						paintOptions()
+						paintSelText()
+						emit()
 					else
-						value = opt
+						if value == opt and cfg.AllowNone then
+							value = nil
+						else
+							value = opt
+						end
+						paintOptions()
+						paintSelText()
+						emit()
+						setOpen(false)
 					end
-					paintOptions()
-					paintSelText()
-					emit()
-					setOpen(false)
+				end
+				if multi then
+					w.Sound:Play(selected[opt] and "ToggleOff" or "ToggleOn")
+				end
+				-- Confirm asks before a pick changes anything (picking the current value again doesn't ask).
+				if cfg.Confirm and (multi or value ~= opt) then
+					local c = confirmSettings(cfg)
+					if type(cfg.Confirm) ~= "table" or not cfg.Confirm.Title then
+						c.Title = (cfg.Title and (tostring(cfg.Title) .. ": ") or "") .. tostring(opt) .. "?"
+					end
+					w:Confirm(c, function(ok)
+						if ok then
+							apply()
+						end
+					end)
+				else
+					apply()
 				end
 			end)
 			view.Paint(0)
@@ -4351,6 +4417,76 @@ function Window:Dialog(cfg)
 	tween(scale, { Scale = 1 }, 0.32)
 
 	return { Close = close, Frame = card }
+end
+
+-- A yes/no question before something happens, with Go back and Continue.
+--   Window:Confirm({ Title = "Reset settings?", Desc = "This can't be undone.", Callback = function(ok) end })
+--   if Window:Confirm({ Title = "Teleport?" }) then ... end   -- with no Callback it waits for the answer
+-- Keys: Title, Desc (or Content), Continue / Back (button text), Danger (red Continue button),
+-- Callback(ok), OnContinue(), OnBack(), Width.
+function Window:Confirm(cfg, callback)
+	if type(cfg) == "string" then
+		cfg = { Title = cfg }
+	end
+	cfg = cfg or {}
+	callback = callback or cfg.Callback
+	if self.Destroyed then
+		safeCall(cfg.OnBack)
+		safeCall(callback, false)
+		return false
+	end
+	-- A question nobody can see would never be answered, so a hidden window opens first.
+	if not self.Visible and not self.Destroyed then
+		self:SetVisible(true)
+	end
+
+	local answered, waiting = false, nil
+	local function answer(ok)
+		if answered then
+			return
+		end
+		answered = true
+		if ok then
+			safeCall(cfg.OnContinue)
+		else
+			safeCall(cfg.OnBack)
+		end
+		safeCall(callback, ok)
+		if waiting then
+			task.spawn(waiting, ok)
+		end
+	end
+
+	local dialog = self:Dialog({
+		Title = cfg.Title or "Are you sure?",
+		Content = cfg.Desc or cfg.Content or cfg.Description,
+		Width = cfg.Width,
+		Buttons = {
+			{
+				Title = cfg.Back or cfg.BackText or "Go back",
+				Callback = function()
+					answer(false)
+				end,
+			},
+			{
+				Title = cfg.Continue or cfg.ContinueText or "Continue",
+				Style = cfg.Danger and "Danger" or "Primary",
+				Callback = function()
+					answer(true)
+				end,
+			},
+		},
+	})
+	-- If the window goes away first, the answer is "go back".
+	dialog.Frame.Destroying:Connect(function()
+		answer(false)
+	end)
+
+	if not callback and coroutine.isyieldable() then
+		waiting = coroutine.running()
+		return coroutine.yield()
+	end
+	return dialog
 end
 
 --------------------------------------------------------------------------------
