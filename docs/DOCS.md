@@ -158,6 +158,7 @@ corner. It stays inside the screen and keeps its place when the screen size chan
 | `Window:SetTheme(name)` / `:SetAccent(accent)` | Same as the `Bramble:` versions |
 | `Window:Notify(config)` | Toast. See below |
 | `Window:Dialog(config)` | Modal dialog. See below |
+| `Window:Confirm(config)` | Go back / Continue question. See [Confirm](#confirm) |
 | `Window:SetTier(tier)` / `:GetTier()` | `"Free"`, `"Premium"`, or your own name |
 | `Window:PromptKey()` | Opens the key screen again |
 | `Window:Use(addon, options)` | Loads an addon. See [ADDONS.md](ADDONS.md) |
@@ -207,6 +208,7 @@ Every element takes these common keys:
 | `Premium` | `true` locks the row on the Free tier |
 | `Callback` | Called with the new value |
 | `Keybind` | Toggles and Buttons only: a key that flips the toggle / presses the button. See [Key binds](#key-binds) |
+| `Confirm` | Buttons, Toggles and Dropdowns: ask before it happens. See [Confirm](#confirm) |
 
 and return an element with `:SetTitle(text)`, `:SetDesc(text)`, `:SetVisible(bool)`,
 `:Destroy()`, plus the methods below.
@@ -228,7 +230,7 @@ Section:Button({
 	Callback = function() end,
 })
 ```
-Methods: `:Fire()`, `:SetButtonText(text)`.
+Methods: `:Fire()`, `:SetButtonText(text)`. Add `Confirm = true` to ask first, see [Confirm](#confirm).
 
 ### Toggle
 ```lua
@@ -552,6 +554,61 @@ Window:Dialog({
 })
 ```
 `Style` is `"Primary"`, `"Secondary"` or `"Danger"`. Any button closes the dialog.
+
+### Confirm
+
+A question with **Go back** and **Continue**, for anything you want to double-check first.
+You choose the title, the description and the button text.
+
+```lua
+Window:Confirm({
+	Title = "Teleport to the boss?",
+	Desc = "You'll leave your current area.",   -- or Content
+	Continue = "Teleport",                     -- default "Continue"
+	Back = "Stay here",                        -- default "Go back"
+	Danger = false,                            -- true makes Continue red
+	Callback = function(ok)
+		if ok then
+			-- teleport
+		end
+	end,
+})
+```
+
+Without a `Callback` it waits for the answer and returns `true` or `false`:
+
+```lua
+if Window:Confirm({ Title = "Reset all settings?", Desc = "This can't be undone.", Danger = true }) then
+	-- reset
+end
+```
+
+`OnContinue` and `OnBack` are also called if you set them. If the window is hidden, it opens so
+the question can be seen.
+
+**On elements.** Add `Confirm` to a Button, Toggle or Dropdown and it asks before running the
+callback. If the player picks Go back, nothing changes.
+
+```lua
+-- Title becomes "Server hop?"
+Section:Button({ Title = "Server hop", Confirm = true, Callback = function() end })
+
+-- A string is the description
+Section:Button({ Title = "Reset settings", Confirm = "Puts every setting back to its default.", Callback = reset })
+
+-- A table sets everything; When = "On" asks only before turning it on ("Off", or "Both" by default)
+Section:Toggle({
+	Title = "Auto farm",
+	Confirm = { Title = "Start auto farm?", Desc = "It keeps running until you turn it off.", Continue = "Start", When = "On" },
+	Callback = function(on) end,
+})
+
+-- Asks "Mode: Rage?" before switching
+Section:Dropdown({ Title = "Mode", Values = { "Legit", "Rage" }, Confirm = true, Callback = function(v) end })
+```
+
+A Toggle's or Button's key bind asks the same question (a hold-to-use bind doesn't). `:Set()` and
+`:Fire()` from your own code never ask.
 
 ---
 
