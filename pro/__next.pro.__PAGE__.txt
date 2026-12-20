@@ -20,7 +20,7 @@
 b:X
 e:X
 e:C
-12:T4c0b,<h2 id="window-options">Window options</h2>
+12:T6e09,<h2 id="window-options">Window options</h2>
 <p>Everything from <a href="/docs/">DOCS.md</a> still works. Pro adds these options to <code>CreateWindow</code>:</p>
 <table>
 <thead>
@@ -34,6 +34,16 @@ e:C
 <td><code>Appearance</code></td>
 <td>table</td>
 <td>Starting look, same shape as <code>Window:GetAppearance()</code> (see below).</td>
+</tr>
+<tr>
+<td><code>Background</code></td>
+<td>string or table</td>
+<td>A GIF or image behind the window. See <a href="#backgrounds">Backgrounds</a>.</td>
+</tr>
+<tr>
+<td><code>TextColor</code> / <code>DescColor</code></td>
+<td>Color3 or hex</td>
+<td>Text colours for the whole window. See <a href="#text-colours">Text colours</a>.</td>
 </tr>
 <tr>
 <td><code>SoundPack</code></td>
@@ -157,8 +167,134 @@ own dropdowns.</p>
 <p>Fonts: Builder Sans, Gotham, Montserrat, Nunito, Roboto, Source Sans, Ubuntu, Titillium
 (<code>Bramble.FontList</code>).</p>
 <pre><code class="hljs language-lua"><span class="hljs-keyword">local</span> look = Window:GetAppearance()
-<span class="hljs-comment">-- { Theme, Accent (hex), Transparency, Roundness, Font, Scale, Shadow, SoundPack, Volume }</span>
+<span class="hljs-comment">-- { Theme, Accent (hex), Transparency, Roundness, Font, Scale, Shadow, SoundPack, Volume, Background }</span>
 </code></pre><p>Elements added later pick up the current roundness and font automatically.</p>
+<h2 id="backgrounds">Backgrounds</h2>
+<p>A GIF can go behind the whole window, behind one tab, or behind single elements. Use a Tenor
+link (the page, a short link or a media link), a direct <code>.gif</code>, <code>.png</code> or <code>.jpg</code> link, or an
+<code>rbxassetid</code>.</p>
+<pre><code class="hljs language-lua"><span class="hljs-keyword">local</span> Window = Bramble:CreateWindow({
+	Title = <span class="hljs-string">&quot;My Script&quot;</span>,
+	Background = {
+		Source = <span class="hljs-string">&quot;https://tenor.com/view/...&quot;</span>,
+		Blur = { Sidebar = <span class="hljs-number">2</span>, Content = <span class="hljs-number">0</span> }, <span class="hljs-comment">-- blur the sidebar, keep the tab area sharp</span>
+		Dim = <span class="hljs-number">0.45</span>,
+	},
+})
+</code></pre><p><code>Window:SetBackground(cfg)</code> does the same at any time. A plain link works in place of the table.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Source</code></td>
+<td></td>
+<td>The link.</td>
+</tr>
+<tr>
+<td><code>Blur</code></td>
+<td><code>0</code></td>
+<td><code>0</code>, <code>1</code> or <code>2</code> (or <code>&quot;None&quot;</code>, <code>&quot;Soft&quot;</code>, <code>&quot;Strong&quot;</code>). <code>{ Sidebar = n, Content = n }</code> blurs one part and not the other.</td>
+</tr>
+<tr>
+<td><code>Dim</code></td>
+<td><code>0.45</code></td>
+<td>How much the theme colour covers the picture, 0 to 1.</td>
+</tr>
+<tr>
+<td><code>ContentDim</code></td>
+<td><code>0</code></td>
+<td>Extra cover behind the tab area only.</td>
+</tr>
+<tr>
+<td><code>Sync</code></td>
+<td><code>true</code></td>
+<td>When the two parts have different blur, the copies line up so the picture runs straight across the seam. <code>false</code> fits each part on its own.</td>
+</tr>
+<tr>
+<td><code>Fit</code></td>
+<td><code>&quot;Crop&quot;</code></td>
+<td><code>&quot;Crop&quot;</code> fills the area and cuts off the edges, <code>&quot;Fit&quot;</code> shows all of it, <code>&quot;Stretch&quot;</code> squashes it.</td>
+</tr>
+<tr>
+<td><code>Elements</code></td>
+<td><code>true</code></td>
+<td>Buttons, toggles, sliders and every other element show the same picture, lined up with the window.</td>
+</tr>
+<tr>
+<td><code>Gaps</code></td>
+<td><code>false</code></td>
+<td><code>true</code> puts each element&#39;s picture in its own rounded tile, with gaps between them.</td>
+</tr>
+<tr>
+<td><code>Playback</code></td>
+<td>auto</td>
+<td><code>&quot;Frames&quot;</code> or <code>&quot;Video&quot;</code>. See <a href="#how-it-plays">How it plays</a>.</td>
+</tr>
+<tr>
+<td><code>Video</code></td>
+<td><code>false</code></td>
+<td><code>true</code> when <code>Source</code> is an uploaded rbxassetid video.</td>
+</tr>
+<tr>
+<td><code>Callback</code></td>
+<td></td>
+<td><code>function(ok, err)</code> once it has loaded or failed.</td>
+</tr>
+</tbody></table>
+<p>Calling it again with only <code>Dim</code> changed fades the cover without loading anything, so a slider
+can drive it. <code>Window:ClearBackground()</code> takes the background away.</p>
+<h3 id="tabs">Tabs</h3>
+<pre><code class="hljs language-lua"><span class="hljs-keyword">local</span> Visuals = Window:Tab({
+	Title = <span class="hljs-string">&quot;Visuals&quot;</span>,
+	Icon = <span class="hljs-string">&quot;eye&quot;</span>,
+	Background = { Source = <span class="hljs-string">&quot;https://tenor.com/view/...&quot;</span>, Blur = <span class="hljs-number">1</span>, Dim = <span class="hljs-number">0.35</span> },
+})
+Visuals:SetBackground(<span class="hljs-literal">nil</span>) <span class="hljs-comment">-- remove it</span>
+</code></pre><p>It shows behind that tab&#39;s page while the tab is open, and fades in and out when you switch.
+It takes <code>Source</code>, <code>Blur</code> (a number), <code>Dim</code> (default <code>0.35</code>), <code>Sync</code>, <code>Fit</code>, <code>Playback</code> and
+<code>Callback</code>. With <code>Sync</code> on and the same link as the window, it lines up with the window&#39;s picture.</p>
+<h3 id="elements">Elements</h3>
+<p>With a window background, every element shows it unless you say otherwise. To give one element
+a picture of its own, or none:</p>
+<pre><code class="hljs language-lua">Section:Button({ Title = <span class="hljs-string">&quot;Respawn&quot;</span>, Background = <span class="hljs-string">&quot;https://tenor.com/view/...&quot;</span>, Callback = respawn })
+
+Toggle:SetBackground(<span class="hljs-literal">true</span>)                            <span class="hljs-comment">-- the window&#x27;s GIF, lined up</span>
+Toggle:SetBackground({ Source = <span class="hljs-string">&quot;...&quot;</span>, Dim = <span class="hljs-number">0.5</span> })   <span class="hljs-comment">-- its own GIF</span>
+Toggle:SetBackground(<span class="hljs-literal">false</span>)                           <span class="hljs-comment">-- no picture</span>
+</code></pre><p>An element&#39;s own picture takes <code>Source</code>, <code>Blur</code>, <code>Dim</code> (default <code>0.5</code>), <code>Fit</code>, <code>Sync</code> (<code>true</code>
+lines it up with the window instead of fitting it to the row), <code>Gaps</code> (<code>false</code> fills the row
+edge to edge), <code>Playback</code> and <code>Callback</code>.</p>
+<h3 id="how-it-plays">How it plays</h3>
+<p>Roblox can&#39;t show GIFs, so Pro plays them itself:</p>
+<ul>
+<li><strong>In a game</strong> (where executors run), the GIF is downloaded once and its frames are put
+together into one image, which Pro steps through at the GIF&#39;s own speed. Doing this takes a
+second or two the first time. It runs in small slices, so the game doesn&#39;t stutter. The result
+is saved in <code>Bramble/media</code>, so the next run loads it straight away.</li>
+<li><strong>In Studio</strong>, Tenor&#39;s video copy of the GIF plays instead, at full size. Roblox only plays
+videos saved on the computer while in Studio, which is why games use frames. Roblox also plays
+two videos at a time at most: the ones that matter most play and the rest hold still.</li>
+</ul>
+<p>Tenor links use Tenor&#39;s small GIF copies, stretched to fit, which keeps that first step quick.
+The blur is a smaller copy stretched further. Other GIF links are shrunk to 256 pixels across,
+and a very long or very large GIF is refused with a message asking for its Tenor link.</p>
+<p>Pictures stop moving while the window is hidden or their tab isn&#39;t open. Backgrounds need an
+executor with <code>getcustomasset</code>, <code>writefile</code>, <code>readfile</code> and <code>isfile</code>.</p>
+<p><code>Bramble:PreloadBackground(link or table)</code> gets a background ready ahead of time (during a key
+screen, say), so it shows at once later. It takes <code>Source</code>, <code>Blur</code>, <code>Playback</code> and <code>Callback</code>.</p>
+<h2 id="text-colours">Text colours</h2>
+<pre><code class="hljs language-lua">Window:SetTextColor(Color3.fromRGB(<span class="hljs-number">255</span>, <span class="hljs-number">236</span>, <span class="hljs-number">160</span>))           <span class="hljs-comment">-- titles</span>
+Window:SetTextColor(<span class="hljs-string">&quot;#FFECA0&quot;</span>, <span class="hljs-string">&quot;#C9BE8F&quot;</span>)                    <span class="hljs-comment">-- titles and descriptions</span>
+Visuals:SetTextColor({ Text = <span class="hljs-string">&quot;#FFECA0&quot;</span>, Desc = <span class="hljs-string">&quot;#C9BE8F&quot;</span> }) <span class="hljs-comment">-- one tab: its page, sidebar label and header</span>
+Window:SetTextColor(<span class="hljs-literal">nil</span>)                                     <span class="hljs-comment">-- back to the theme&#x27;s colours</span>
+</code></pre><p><code>TextColor</code> and <code>DescColor</code> also work as options in <code>CreateWindow</code> and <code>Window:Tab</code>. Without a
+description colour, descriptions use a softer shade of the text colour. The colours stay when
+the theme changes.</p>
 <h2 id="sounds">Sounds</h2>
 <p>Pro adds eleven sounds. All of them are built from Roblox&#39;s own UI click at different pitches
 and timings, so nothing needs to be uploaded.</p>
@@ -272,11 +408,13 @@ Window:LoadAutoload()
 	Appearance = <span class="hljs-literal">true</span>,       <span class="hljs-comment">-- theme, accent, font, transparency, roundness, size, shadow</span>
 	Interface = <span class="hljs-literal">true</span>,        <span class="hljs-comment">-- menu key, sounds, sound pack, volume, hover sounds, watermark, key pop-ups</span>
 	Configs = <span class="hljs-literal">true</span>,          <span class="hljs-comment">-- name box, save, list, load, delete, load on start</span>
+	Background = <span class="hljs-literal">true</span>,       <span class="hljs-comment">-- GIF link, blur, where to blur, behind elements, no gaps, darken</span>
 	Watermark = { Text = <span class="hljs-string">&quot;{title} · {fps} fps&quot;</span> }, <span class="hljs-comment">-- used when the player turns the watermark on</span>
 })
 </code></pre><p>Turn off any group with <code>false</code>. You can keep adding your own sections to the tab it returns,
 and <code>Settings.Controls</code> gives you the built-in controls (<code>Theme</code>, <code>Accent</code>, <code>Font</code>,
-<code>Transparency</code>, <code>Roundness</code>, <code>Scale</code>, <code>Shadow</code>, <code>SoundPack</code>, <code>Volume</code>).</p>
+<code>Transparency</code>, <code>Roundness</code>, <code>Scale</code>, <code>Shadow</code>, <code>SoundPack</code>, <code>Volume</code>, <code>Background</code>,
+<code>BackgroundBlur</code>, <code>BackgroundBlurArea</code>, <code>BackgroundElements</code>, <code>BackgroundGaps</code>, <code>BackgroundDim</code>).</p>
 <h2 id="watermark">Watermark</h2>
 <p>A small draggable pill showing live info.</p>
 <pre><code class="hljs language-lua"><span class="hljs-keyword">local</span> Mark = Window:Watermark({
@@ -385,7 +523,7 @@ Player:ColorPicker({ Title = <span class="hljs-string">&quot;ESP colour&quot;</s
 
 Window:SettingsTab()f:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","main",null,{"children":["$","$L11",null,{"docsHtml":"$12","loader":{"code":"local Pro = loadstring(game:HttpGet(\"https://bramble.thyanime.me/pro.luau\"))()\nlocal Bramble = Pro(\"YOUR-KEY\")","html":"<span class=\"hljs-keyword\">local</span> Pro = <span class=\"hljs-built_in\">loadstring</span>(game:HttpGet(<span class=\"hljs-string\">&quot;https://bramble.thyanime.me/pro.luau&quot;</span>))()\n<span class=\"hljs-keyword\">local</span> Bramble = Pro(<span class=\"hljs-string\">&quot;YOUR-KEY&quot;</span>)"},"example":{"code":"local Window = Bramble:CreateWindow({\n\tTitle = \"My Script\",\n\tSoundPack = \"Chime\",\n\tAutoLoad = true,\n\tAppearance = { Theme = \"Midnight\", Accent = \"#7C9CFF\" },\n})\n\nlocal Main = Window:Tab({ Title = \"Main\", Icon = \"rocket\" })\nlocal Player = Main:Section(\"Player\")\nPlayer:Toggle({ Title = \"Auto sprint\", Flag = \"Sprint\" })\nPlayer:ColorPicker({ Title = \"ESP colour\", Default = \"#4FB0FF\", Flag = \"EspColour\" })\n\nWindow:SettingsTab()","html":"$13"}}]}],["$L14"],"$L15"]}],"p":"$@16","v":null,"s":"$b"}}]]
 c:[["children",{"s":"pro","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L7",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}]}]]}],"p":"$@d","v":"$e","s":"$b"},"c":"$Qf"}]]
-0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/43es1dscoyf6v.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/2ap04qm6dhc86.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/3vc578rj750g_.js","async":true}],["$","script","script-2",{"src":"/_next/static/chunks/1r61dxmnd301l.js","async":true}],["$","script","script-3",{"src":"/_next/static/chunks/02q5p1isql6gb.js","async":true}]],["$","html",null,{"lang":"en","className":"Ur3q_a_variable iaM1Ya_variable","children":["$","body",null,{"children":[["$","$L6",null,{}],["$","$L7",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}],"notFound":[["$","main",null,{"className":"mx-auto flex min-h-[60dvh] max-w-xl flex-col items-center justify-center px-5 text-center","children":[["$","div",null,{"className":"font-mono text-sm text-berry-2","children":"404"}],["$","h1",null,{"className":"mt-3 text-3xl font-semibold tracking-tight","children":"This page fell off the bush."}],["$","$L9",null,{"href":"/","className":"mt-8 rounded-lg border border-line-2 px-4 py-2 text-sm hover:bg-ink-3","children":"Back home"}]]}],[]]}],["$","footer",null,{"className":"border-t border-line","children":["$","div",null,{"className":"mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 text-sm text-fg-3 sm:flex-row sm:items-center","children":[["$","div",null,{"className":"flex items-center gap-2.5","children":[["$","img",null,{"src":"/logo.svg","width":18,"height":18,"alt":"","className":""}],["$","span",null,{"children":["© ",2026," Bramble UI. Not affiliated with Roblox."]}]]}],["$","div",null,{"className":"flex flex-wrap gap-5 sm:ml-auto","children":[["$","$L9",null,{"href":"/docs/","className":"hover:text-fg","children":"Docs"}],["$","$L9",null,{"href":"/docs/addons/","className":"hover:text-fg","children":"Addons"}],["$","$L9",null,{"href":"/docs/pro/","className":"hover:text-fg","children":"Pro"}],["$","$L9",null,{"href":"/pro/","className":"hover:text-fg","children":"Pro access"}],["$","a",null,{"href":"https://discord.gg/8Bc9jXXEFw","target":"_blank","rel":"noreferrer","className":"hover:text-fg","children":"Discord"}]]}]]}]}]]}]}]]}],"p":"$@a","v":null,"s":"$b"},"c":"$Qc"},"h":{"r":["$","$1","h",{"children":[null,["$","$L18",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#0e0d0d"}]]}],["$","$L1a",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$1b",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Pro access · Bramble UI"}],["$","meta","1",{"name":"description","content":"A client-side interface library for Roblox in one Luau file. Tabs, sliders, key binds, a key system, themes and addons."}],["$","link","2",{"rel":"icon","href":"/logo.svg"}],["$","$L1c","3",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1d","v":null,"s":"$b"}},"u":"$@1e","b":"TifLiTLhySsy1qj0gs8Zi"}
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/43es1dscoyf6v.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/2ap04qm6dhc86.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/3vc578rj750g_.js","async":true}],["$","script","script-2",{"src":"/_next/static/chunks/1r61dxmnd301l.js","async":true}],["$","script","script-3",{"src":"/_next/static/chunks/02q5p1isql6gb.js","async":true}]],["$","html",null,{"lang":"en","className":"Ur3q_a_variable iaM1Ya_variable","children":["$","body",null,{"children":[["$","$L6",null,{}],["$","$L7",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}],"notFound":[["$","main",null,{"className":"mx-auto flex min-h-[60dvh] max-w-xl flex-col items-center justify-center px-5 text-center","children":[["$","div",null,{"className":"font-mono text-sm text-berry-2","children":"404"}],["$","h1",null,{"className":"mt-3 text-3xl font-semibold tracking-tight","children":"This page fell off the bush."}],["$","$L9",null,{"href":"/","className":"mt-8 rounded-lg border border-line-2 px-4 py-2 text-sm hover:bg-ink-3","children":"Back home"}]]}],[]]}],["$","footer",null,{"className":"border-t border-line","children":["$","div",null,{"className":"mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 text-sm text-fg-3 sm:flex-row sm:items-center","children":[["$","div",null,{"className":"flex items-center gap-2.5","children":[["$","img",null,{"src":"/logo.svg","width":18,"height":18,"alt":"","className":""}],["$","span",null,{"children":["© ",2026," Bramble UI. Not affiliated with Roblox."]}]]}],["$","div",null,{"className":"flex flex-wrap gap-5 sm:ml-auto","children":[["$","$L9",null,{"href":"/docs/","className":"hover:text-fg","children":"Docs"}],["$","$L9",null,{"href":"/docs/addons/","className":"hover:text-fg","children":"Addons"}],["$","$L9",null,{"href":"/docs/pro/","className":"hover:text-fg","children":"Pro"}],["$","$L9",null,{"href":"/pro/","className":"hover:text-fg","children":"Pro access"}],["$","a",null,{"href":"https://discord.gg/8Bc9jXXEFw","target":"_blank","rel":"noreferrer","className":"hover:text-fg","children":"Discord"}]]}]]}]}]]}]}]]}],"p":"$@a","v":null,"s":"$b"},"c":"$Qc"},"h":{"r":["$","$1","h",{"children":[null,["$","$L18",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#0e0d0d"}]]}],["$","$L1a",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$1b",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Pro access · Bramble UI"}],["$","meta","1",{"name":"description","content":"A client-side interface library for Roblox in one Luau file. Tabs, sliders, key binds, a key system, themes and addons."}],["$","link","2",{"rel":"icon","href":"/logo.svg"}],["$","$L1c","3",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1d","v":null,"s":"$b"}},"u":"$@1e","b":"WOzJ_01_v2Grkr74LkG4B"}
 1f:I[97367,["$2","$3","$4","$5"],"OutletBoundary"]
 14:["$","script","script-0",{"src":"/_next/static/chunks/1po70a8mrm-20.js","async":true}]
 15:["$","$L1f",null,{"children":["$","$1b",null,{"name":"Next.MetadataOutlet","children":"$@20"}]}]
