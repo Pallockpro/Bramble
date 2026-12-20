@@ -299,7 +299,19 @@ Bramble.Motion = Motion
 
 local infoCache = {}
 
+-- Optional hooks for editions and addons. Hooks.Recolor(obj, color) -> color lets text take a
+-- per-window or per-tab colour (Bramble Pro). Unset, it costs one check per tween.
+local Hooks = {}
+
 local function tween(obj, props, t, style, direction)
+	local recolor = Hooks.Recolor
+	if recolor and props.TextColor3 then
+		local c = recolor(obj, props.TextColor3)
+		if c ~= props.TextColor3 then
+			props = table.clone(props)
+			props.TextColor3 = c
+		end
+	end
 	t = (t or 0.2) * Motion.Scale
 	if Motion.Reduced then
 		t = 0
@@ -816,6 +828,9 @@ local function glyph(name, size, color)
 	end
 
 	function icon:SetColor(c, t)
+		if Hooks.Recolor then
+			c = Hooks.Recolor(holder, c)
+		end
 		for _, part in parts do
 			if t and t > 0 then
 				tween(part[1], { [part[2]] = c }, t)
@@ -911,13 +926,7 @@ function Window:_theme(inst, map)
 		for prop, key in map do
 			props[prop] = C(key)
 		end
-		if t and t > 0 then
-			tween(inst, props, t)
-		else
-			for p, v in props do
-				inst[p] = v
-			end
-		end
+		tween(inst, props, t or 0)
 	end)
 end
 
@@ -4157,6 +4166,7 @@ Bramble.Kit = {
 }
 
 Bramble.Addons = {}
+Bramble.Hooks = Hooks
 Bramble.Elements = Elements
 -- The classes themselves, for addons that add methods (e.g. function Bramble.Window:MyThing()).
 Bramble.Window = Window

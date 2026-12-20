@@ -2,12 +2,15 @@
 
 Bramble Pro is the paid edition of Bramble UI. It is the same single file and the same API, so
 any script written for the free version runs on Pro without changes. Pro adds more looks, more
-sounds, more icons, two new elements, saved configs, a ready-made settings page and an AI chat.
+sounds, more icons, two new elements, GIF backgrounds, text colours, saved configs, a ready-made
+settings page and an AI chat.
 
 - [Loading Pro](#loading-pro)
 - [Window options](#window-options)
 - [Themes and accents](#themes-and-accents)
 - [Appearance](#appearance)
+- [Backgrounds](#backgrounds)
+- [Text colours](#text-colours)
 - [Sounds](#sounds)
 - [Icons](#icons)
 - [ColorPicker](#colorpicker)
@@ -52,6 +55,8 @@ Everything from [DOCS.md](DOCS.md) still works. Pro adds these options to `Creat
 | Option | Type | What it does |
 | --- | --- | --- |
 | `Appearance` | table | Starting look, same shape as `Window:GetAppearance()` (see below). |
+| `Background` | string or table | A GIF or image behind the window. See [Backgrounds](#backgrounds). |
+| `TextColor` / `DescColor` | Color3 or hex | Text colours for the whole window. See [Text colours](#text-colours). |
 | `SoundPack` | string | `"Classic"`, `"Soft"`, `"Crisp"`, `"Deep"`, `"Chime"`, `"Arcade"`, or a sample pack: `"Wood"`, `"Glass"`, `"Bubble"`, `"Keys"`, `"Marimba"`, `"Droplet"`, `"Kalimba"`, `"Felt"`. |
 | `HoverSounds` | boolean | A faint tick when the pointer moves over a row. |
 | `StartupSound` | boolean | Plays a short rising chord the first time the window opens. |
@@ -109,10 +114,113 @@ Fonts: Builder Sans, Gotham, Montserrat, Nunito, Roboto, Source Sans, Ubuntu, Ti
 
 ```lua
 local look = Window:GetAppearance()
--- { Theme, Accent (hex), Transparency, Roundness, Font, Scale, Shadow, SoundPack, Volume }
+-- { Theme, Accent (hex), Transparency, Roundness, Font, Scale, Shadow, SoundPack, Volume, Background }
 ```
 
 Elements added later pick up the current roundness and font automatically.
+
+## Backgrounds
+
+A GIF can go behind the whole window, behind one tab, or behind single elements. Use a Tenor
+link (the page, a short link or a media link), a direct `.gif`, `.png` or `.jpg` link, or an
+`rbxassetid`.
+
+```lua
+local Window = Bramble:CreateWindow({
+	Title = "My Script",
+	Background = {
+		Source = "https://tenor.com/view/...",
+		Blur = { Sidebar = 2, Content = 0 }, -- blur the sidebar, keep the tab area sharp
+		Dim = 0.45,
+	},
+})
+```
+
+`Window:SetBackground(cfg)` does the same at any time. A plain link works in place of the table.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `Source` | | The link. |
+| `Blur` | `0` | `0`, `1` or `2` (or `"None"`, `"Soft"`, `"Strong"`). `{ Sidebar = n, Content = n }` blurs one part and not the other. |
+| `Dim` | `0.45` | How much the theme colour covers the picture, 0 to 1. |
+| `ContentDim` | `0` | Extra cover behind the tab area only. |
+| `Sync` | `true` | When the two parts have different blur, the copies line up so the picture runs straight across the seam. `false` fits each part on its own. |
+| `Fit` | `"Crop"` | `"Crop"` fills the area and cuts off the edges, `"Fit"` shows all of it, `"Stretch"` squashes it. |
+| `Elements` | `true` | Buttons, toggles, sliders and every other element show the same picture, lined up with the window. |
+| `Gaps` | `false` | `true` puts each element's picture in its own rounded tile, with gaps between them. |
+| `Playback` | auto | `"Frames"` or `"Video"`. See [How it plays](#how-it-plays). |
+| `Video` | `false` | `true` when `Source` is an uploaded rbxassetid video. |
+| `Callback` | | `function(ok, err)` once it has loaded or failed. |
+
+Calling it again with only `Dim` changed fades the cover without loading anything, so a slider
+can drive it. `Window:ClearBackground()` takes the background away.
+
+### Tabs
+
+```lua
+local Visuals = Window:Tab({
+	Title = "Visuals",
+	Icon = "eye",
+	Background = { Source = "https://tenor.com/view/...", Blur = 1, Dim = 0.35 },
+})
+Visuals:SetBackground(nil) -- remove it
+```
+
+It shows behind that tab's page while the tab is open, and fades in and out when you switch.
+It takes `Source`, `Blur` (a number), `Dim` (default `0.35`), `Sync`, `Fit`, `Playback` and
+`Callback`. With `Sync` on and the same link as the window, it lines up with the window's picture.
+
+### Elements
+
+With a window background, every element shows it unless you say otherwise. To give one element
+a picture of its own, or none:
+
+```lua
+Section:Button({ Title = "Respawn", Background = "https://tenor.com/view/...", Callback = respawn })
+
+Toggle:SetBackground(true)                            -- the window's GIF, lined up
+Toggle:SetBackground({ Source = "...", Dim = 0.5 })   -- its own GIF
+Toggle:SetBackground(false)                           -- no picture
+```
+
+An element's own picture takes `Source`, `Blur`, `Dim` (default `0.5`), `Fit`, `Sync` (`true`
+lines it up with the window instead of fitting it to the row), `Gaps` (`false` fills the row
+edge to edge), `Playback` and `Callback`.
+
+### How it plays
+
+Roblox can't show GIFs, so Pro plays them itself:
+
+- **In a game** (where executors run), the GIF is downloaded once and its frames are put
+  together into one image, which Pro steps through at the GIF's own speed. Doing this takes a
+  second or two the first time. It runs in small slices, so the game doesn't stutter. The result
+  is saved in `Bramble/media`, so the next run loads it straight away.
+- **In Studio**, Tenor's video copy of the GIF plays instead, at full size. Roblox only plays
+  videos saved on the computer while in Studio, which is why games use frames. Roblox also plays
+  two videos at a time at most: the ones that matter most play and the rest hold still.
+
+Tenor links use Tenor's small GIF copies, stretched to fit, which keeps that first step quick.
+The blur is a smaller copy stretched further. Other GIF links are shrunk to 256 pixels across,
+and a very long or very large GIF is refused with a message asking for its Tenor link.
+
+Pictures stop moving while the window is hidden or their tab isn't open. Backgrounds need an
+executor with `getcustomasset`, `writefile`, `readfile` and `isfile`.
+
+`Bramble:PreloadBackground(link or table)` gets a background ready ahead of time (during a key
+screen, say), so it shows at once later. It takes `Source`, `Blur`, `Playback` and `Callback`.
+
+## Text colours
+
+```lua
+Window:SetTextColor(Color3.fromRGB(255, 236, 160))           -- titles
+Window:SetTextColor("#FFECA0", "#C9BE8F")                    -- titles and descriptions
+Visuals:SetTextColor({ Text = "#FFECA0", Desc = "#C9BE8F" }) -- one tab: its page, sidebar label and header
+Window:SetTextColor(nil)                                     -- back to the theme's colours
+```
+
+`TextColor` and `DescColor` also work as options in `CreateWindow` and `Window:Tab`. Without a
+description colour, descriptions use a softer shade of the text colour. The colours stay when
+the theme changes.
 
 ## Sounds
 
@@ -240,13 +348,15 @@ local Settings = Window:SettingsTab({
 	Appearance = true,       -- theme, accent, font, transparency, roundness, size, shadow
 	Interface = true,        -- menu key, sounds, sound pack, volume, hover sounds, watermark, key pop-ups
 	Configs = true,          -- name box, save, list, load, delete, load on start
+	Background = true,       -- GIF link, blur, where to blur, behind elements, no gaps, darken
 	Watermark = { Text = "{title} · {fps} fps" }, -- used when the player turns the watermark on
 })
 ```
 
 Turn off any group with `false`. You can keep adding your own sections to the tab it returns,
 and `Settings.Controls` gives you the built-in controls (`Theme`, `Accent`, `Font`,
-`Transparency`, `Roundness`, `Scale`, `Shadow`, `SoundPack`, `Volume`).
+`Transparency`, `Roundness`, `Scale`, `Shadow`, `SoundPack`, `Volume`, `Background`,
+`BackgroundBlur`, `BackgroundBlurArea`, `BackgroundElements`, `BackgroundGaps`, `BackgroundDim`).
 
 ## Watermark
 

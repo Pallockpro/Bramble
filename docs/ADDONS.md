@@ -210,6 +210,12 @@ parent it to `Row` and give it a `LayoutOrder` after `Main`.
 | `window.Sound:Play(kind, pitch)` | Play a UI sound: `Click`, `ToggleOn`, `ToggleOff`, `Tab`, `Tick`, `Notify`, `Error` |
 | `window.IsPremium`, `window.Tier` | Current tier, if you want to gate something yourself |
 
+### Hooks
+
+`Bramble.Hooks.Recolor = function(obj, color) return color end` is called for every text colour
+Bramble paints, with the object and the colour it was about to use. Return a different colour to
+change it. Bramble Pro's text colours use this hook, so leave it alone if you run Pro.
+
 ---
 
 ## Icons
