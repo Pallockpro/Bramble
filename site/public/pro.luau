@@ -240,7 +240,7 @@ end
 local function decrypt(text, key, breathe)
 	local lines = string.split((string.gsub(text, "\r", "")), "\n")
 	local format = lines[1]
-	if format ~= "BRAMBLEPRO1" and format ~= "BRAMBLEPRO2" then
+	if format ~= "BRAMBLEPRO1" and format ~= "BRAMBLEPRO2" and format ~= "BRAMBLEPRO3" then
 		error("Bramble Pro: couldn't read the download, try again in a minute.", 0)
 	end
 	local iter = tonumber(lines[2])
@@ -252,11 +252,23 @@ local function decrypt(text, key, breathe)
 			breathe()
 		end
 	end
-	if sub(tohex(sha256(k .. "bramble-check")), 1, 32) ~= check then
+	-- Format 3 has an entry for every buyer key. Yours holds the master key the build was
+	-- encrypted with, locked with your key. Format 2 was encrypted with the one key directly.
+	if format == "BRAMBLEPRO3" then
+		local id = sub(tohex(sha256(k .. "bramble-id")), 1, 16)
+		local entry = string.match("," .. lines[6], "," .. id .. ":(%x+)")
+		local pad = sha256(k .. "bramble-wrap")
+		local n = 0
+		k = entry and #entry == 64 and (string.gsub(entry, "%x%x", function(h)
+			n += 1
+			return char(bxor(tonumber(h, 16), byte(pad, n)))
+		end)) or nil
+	end
+	if not k or sub(tohex(sha256(k .. "bramble-check")), 1, 32) ~= check then
 		error("Bramble Pro: that key didn't work. Check it against your Discord ticket.", 0)
 	end
-	if format == "BRAMBLEPRO2" then
-		return chacha20(lines[6], k, nonce, breathe)
+	if format ~= "BRAMBLEPRO1" then
+		return chacha20(lines[format == "BRAMBLEPRO3" and 7 or 6], k, nonce, breathe)
 	end
 	-- Format 1 (SHA-256 counter mode), kept so a cached older download still opens.
 	local data = unbase64(lines[6])

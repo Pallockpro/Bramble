@@ -9,8 +9,9 @@ import { asset, site } from "@/lib/site";
 const EASE = [0.22, 1, 0.36, 1];
 const STORE = "bramble-pro-key";
 
-// public/pro/bundle.json is a key check: the version and build date, encrypted with the key.
-// It holds no Pro source. A wrong key fails AES-GCM's check, so the page never needs the key itself.
+// public/pro/bundle.json is a key check: the version and build date, encrypted with a master key,
+// plus that master key locked once per buyer key. It holds no Pro source. A wrong key fails
+// AES-GCM's check on every entry, so the page never needs the keys themselves.
 const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
 async function checkKey(key) {
@@ -33,9 +34,12 @@ async function checkKey(key) {
 		false,
 		["decrypt"],
 	);
+	const unlock = (box, secret) => crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(box.iv) }, secret, fromB64(box.data));
 	let plain;
 	try {
-		plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(bundle.iv) }, aes, fromB64(bundle.data));
+		const raw = await Promise.any(bundle.keys.map((entry) => unlock(entry, aes)));
+		const master = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+		plain = await unlock(bundle, master);
 	} catch {
 		throw new Error("wrong");
 	}
